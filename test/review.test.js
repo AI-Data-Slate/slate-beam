@@ -1,9 +1,10 @@
 // Faults an outside review found. Each test is the input that used to go wrong.
 import { afterAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PARTS, SceneError, compile, drawFrame } from '../src/scene.js';
+import { FORMATS, PARTS, SceneError, compile, drawFrame } from '../src/scene.js';
+import { page } from '../src/layout.js';
 import { Recorder } from '../src/engine/recorder.js';
 import { check } from '../src/check.js';
 import { parseSvg } from '../src/svg.js';
@@ -91,4 +92,46 @@ describe('tools', () => {
     const r = Bun.spawn([process.execPath, join(ROOT, 'bin/beam.js'), 'render', 'ok.json', '--for', 'still'], { cwd: dir, env, stdout: 'ignore', stderr: 'ignore' }); for (let i = 0; i < 100 && !existsSync(pid); i++) await Bun.sleep(50); await Bun.sleep(100); const id = +(await Bun.file(pid).text()); expect(readdirSync(tmp).length).toBeGreaterThan(0);
     r.kill('SIGTERM'); await r.exited; await Bun.sleep(200); expect(readdirSync(tmp).filter(f => f.startsWith('beam-'))).toEqual([]); expect(() => process.kill(id, 0)).toThrow();
   });
+});
+
+describe('words on arrows', () => {
+  const agent = { boxes: { you: [0, 1], agent: [1, 1], model: [2, 0], tools: [2, 2], answer: [3, 1] }, flow: 'you > agent > model > agent > tools > agent > model > agent > answer', arrows: { 'agent > model': 'prompt', 'model > agent': 'tool call', 'agent > tools': 'run it', 'tools > agent': 'result', 'agent > answer': 'done' } };
+  const request = JSON.parse(readFileSync(join(ROOT, 'examples/request.json'), 'utf8')), fan = { flow: 'hub > a > hub > b > hub > c > hub', arrows: { 'hub > a': 'ask one', 'a > hub': 'reply one', 'hub > b': 'ask two', 'b > hub': 'reply two', 'hub > c': 'ask three', 'c > hub': 'reply three' } }, long = { flow: 'user > model > answer', arrows: { 'user > model': 'a longer comment', 'model > answer': 'another long one' } };
+  // arrows are found by their stroke (energy .30, width .95), without asking the part where it put them. Words and arrows share
+  // the plane y = 0, so what is clear there is clear from every camera
+  const look = (q, f, k) => {
+    const s = compile(q).shots[0], F = FORMATS[f], R = new Recorder(F.w, F.h), P = page(R, F.clean), flat = new Map(), centre = new Map(), note = R.noteText; R.font = FONT; R.noteText = (str, o) => { note.call(R, str, o); const w = R.measure(str, o.size, o.track) / 2; expect([o.right, o.up]).toEqual([[1, 0, 0], [0, 0, 1]]); centre.set(str, o.at[2] + .36 * o.size); flat.set(str, [o.at[0] - w, o.at[2] - .18 * o.size, o.at[0] + w, o.at[2] + .74 * o.size, o.at[1]]); };
+    R.begin(); PARTS.flow.draw(s.seconds * k, R, s, P); const lines = [];
+    for (let i = 0; i < R.n; i++) { const d = R.data.subarray(i * 10, i * 10 + 10); if (Math.abs(d[6] - .3) < 1e-6 && Math.abs(d[8] - .95) < 1e-6) { expect(d[1]).toBe(0); lines.push([[d[0], d[2]], [d[3], d[5]]]); } }
+    const names = new Set(s.flow.split('>').map(n => n.trim().toUpperCase())); return { lines, words: R.texts.filter(x => !names.has(x.str)).map(x => ({ ...x, at: flat.get(x.str) })), boxes: [...names].map(n => { const [a, , c] = flat.get(n); return [n, [(a + c) / 2, centre.get(n)]]; }), P };
+  };
+  const inside = ([x, y], [a, b, c, d]) => x > a && x < c && y > b && y < d;
+  for (const f of ['episode', 'short', 'glass']) test(`stay readable and off every arrow for the whole move: ${f}`, () => {
+    for (const q of [agent, request, fan, long]) { expect(check(compile(q), f, { font: FONT, fps: 4 }).problems).toEqual([]);
+      for (const k of [.45, .7, 1]) { const { lines, words, P } = look(q, f, k); expect(words.length).toBe(Object.keys(q.arrows).length); expect(lines.length).toBeGreaterThan(70); for (const w of words) { expect(w.at[4]).toBe(0); expect(w.size).toBeGreaterThanOrEqual(P.min); for (const [a, b] of lines) for (const j of [0, .5, 1]) expect([w.str, inside([a[0] + (b[0] - a[0]) * j, a[1] + (b[1] - a[1]) * j], w.at)]).toEqual([w.str, false]); } } }
+  });
+  test('each word is nearest to its own arrow', () => {
+    for (const f of ['episode', 'short', 'glass']) for (const q of [agent, request, fan]) { const { lines, words } = look(q, f, .7), hops = q.flow.split('>').map(s => s.trim()), links = [...new Set(hops.slice(1).map((b, i) => hops[i] + ' > ' + b))], per = lines.length / links.length; expect(per).toBe(40);
+      for (const w of words) { const [a, b, c, d] = w.at, far = lines.map(([p]) => Math.hypot(Math.max(a - p[0], 0, p[0] - c), Math.max(b - p[1], 0, p[1] - d))); expect([f, w.str, q.arrows[links[Math.floor(far.indexOf(Math.min(...far)) / per)]]]).toEqual([f, w.str, w.str]); } }
+  });
+  test('a word lights up while the pulse is on its arrow', () => { const s = compile(request).shots[0], seen = []; const R = new Recorder(); R.font = FONT; R.noteText = (str, o) => { if (str === 'miss') seen.push(o.e); }; for (const t of [s.at[1] - .1, s.at[1] + .5, s.at[4]]) { R.begin(); PARTS.flow.draw(t, R, s, page(R)); } expect(seen[1]).toBeGreaterThan(1.8); expect(seen[0]).toBeLessThan(.7); expect(seen[2]).toBeLessThan(.7); });
+  test('mistakes are named', () => {
+    const p = arrows => why(() => compile({ flow: 'a > b > c', arrows })); expect(p({ 'b > a': 'x' })).toContain('The arrows are: a > b, b > c'); expect(p({ 'a > b': 'x', 'a>b': 'y' })).toContain('same arrow twice'); expect(p({ 'a > b': 'much too long to read here' })).toContain('16 or fewer'); expect(p({ 'a > b': 'read_file' })).toContain('has a single'); expect(p({ 'a > b': 4 })).toContain('must be text'); expect(p(['x'])).toContain('must map'); expect(p({})).toBe('');
+    const tight = check(compile({ boxes: { a: [0, 0], b: [.7, 0] }, flow: 'a > b', arrows: { 'a > b': 'sixteen letters!' } }), 'episode', { font: FONT, fps: 1 }).problems.join(); expect(tight === '' || tight.includes('no clear spot for the word on the arrow a > b')).toBe(true);
+  });
+  test('an arrow never runs through a box it does not belong to, and no two arrows share a track', () => {
+    const flows = [{ flow: 'user > model > tools > user' }, { flow: 'user > a > b > c > user > c' }, { flow: 'a > b > c > d > e > a > e > b' }, { flow: 'user > a > b > c > user > c', arrows: { 'c > user': 'answer', 'user > c': 'again' } }, { boxes: { a: [0, 0], b: [1, 0], c: [2, 0], d: [1, 1] }, flow: 'a > c > a > d > b' }];
+    for (const f of ['episode', 'short', 'glass']) for (const q of flows) {
+      const { lines, boxes, words } = look(q, f, .8), hops = q.flow.split('>').map(s => s.trim()), links = [...new Set(hops.slice(1).map((b, i) => hops[i] + ' > ' + b))]; expect(lines.length).toBe(40 * links.length); expect(words.length).toBe(Object.keys(q.arrows || {}).length); expect(check(compile(q), f, { font: FONT, fps: 2 }).problems).toEqual([]);
+      const track = links.map((l, i) => lines.slice(i * 40, i * 40 + 40).map(([p]) => p)); links.forEach((l, i) => { const ends = l.split(' > ').map(n => n.toUpperCase()); for (const [n, [x, z]] of boxes) if (!ends.includes(n)) expect([f, l, n, track[i].some(p => Math.abs(p[0] - x) < .46 && Math.abs(p[1] - z) < .2)]).toEqual([f, l, n, false]);
+        for (let j = 0; j < i; j++) expect([l, links[j], track[i].filter(p => track[j].some(o => Math.hypot(o[0] - p[0], o[1] - p[1]) < .02)).length > 20]).toEqual([l, links[j], false]); });
+    }
+  });
+  test('two boxes in one column are joined along it, past a box in between if need be', () => {
+    const boxes = { a: [0, 1], b: [1, 0], c: [1, 1], d: [1, 2] }, q = { boxes, flow: 'a > c > b > c > d > b > d' }; for (const f of ['episode', 'short', 'glass']) { expect(check(compile(q), f, { font: FONT, fps: 2 }).problems).toEqual([]);
+      const { lines, boxes: B } = look(q, f, .8), at = Object.fromEntries(B), run = i => lines.slice(i * 40, i * 40 + 40).flat(), far = (i, n) => Math.min(...run(i).map(p => Math.max(Math.abs(p[0] - at[n][0]) / .46, Math.abs(p[1] - at[n][1]) / .2))); // 1 is the edge of the box
+      [['A', 'C'], ['C', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'B'], ['B', 'D']].forEach((ends, i) => { for (const n of 'ABCD') { if (ends.includes(n)) expect(far(i, n)).toBeCloseTo(1, 1); else expect([f, ends, n, far(i, n) > 1]).toEqual([f, ends, n, true]); } }); }
+  });
+  test('an arrow with no way round is reported', () => { const boxes = { a: [1, 1], up: [1, .75], down: [1, 1.25], wall: [2, 1], b: [3, 1] }; expect(check(compile({ boxes, flow: 'a > b > wall > up > down' }), 'episode', { font: FONT, fps: 1 }).problems.join('\n')).toContain('the arrow a > b runs through another box'); });
+  test('a flow without words is drawn exactly as before', () => { const draw = q => { const R = new Recorder(1920, 1080, { keep: true }); R.font = FONT; drawFrame(R, compile(q), 6); return R.passes; }; const { arrows, ...bare } = agent; expect(draw({ ...bare, arrows: {} })).toEqual(draw(bare)); });
 });

@@ -151,7 +151,15 @@ Boxes and arrows with a pulse that follows the path. Up to nine boxes.
 "boxes": { "you": [0, 0], "agent": [1, 0], "model": [2, 0], "answer": [1, 1] }
 ```
 
-Each step is the pulse reaching that box. It sets off for the next one at once and gets there about three quarters of the way to the next step, so a long gap is a slow trip. Names of up to ten letters stay readable. Arrows carry no words, so say what a branch means in the `sub`. Amber means "look here"; if it stands for something, such as slow, say so.
+An arrow that skips a box goes round it: forward over the top, back underneath. Each step is the pulse reaching that box. It sets off for the next one at once and gets there about three quarters of the way to the next step, so a long gap is a slow trip. Names of up to ten letters stay readable. Amber means "look here"; if it stands for something, such as slow, say so.
+
+`arrows` puts a word or two beside an arrow, up to 16 letters:
+
+```json
+"arrows": { "cache > server": "miss", "server > cache": "page" }
+```
+
+The key names an arrow that is in the flow, in the direction the pulse travels. Each word finds its own clear spot, and the boxes move apart to make room, so everything gets a little smaller; with five boxes or more in a row, keep the words very short. A word lights up while the pulse is on its arrow. An arrow the pulse takes twice keeps one word. If there is no clear spot, `beam check` says which arrow. `examples/request.json` shows it.
 
 ### equation
 

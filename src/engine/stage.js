@@ -29,6 +29,7 @@ export class Stage {
   poly(pts, e, w = 1, ch = 0, closed = false) { const f = typeof e === 'function', n = pts.length; for (let i = 0; i < n - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % n]; this.seg(a[0], a[1], a[2] || 0, b[0], b[1], b[2] || 0, f ? e(i / (n - 1)) : e, f ? e((i + 1) / (n - 1)) : e, w, ch); } }
   // ---- lettering: single-stroke, so the beam really writes it. ^..^ raises, _.._ lowers
   measure(str, size, track = 0) { let w = 0, k = 1; for (const c of str) { if (c === '^' || c === '_') { k = k === 1 ? .62 : 1; continue; } const g = this.font[c] || this.font[' ']; w += (g.w + track) * size * k; } return w; }
+  trouble() {} // a part says here what it could not lay out well; Recorder keeps it for `beam check`
   noteText() {} // Recorder overrides this to log where words land
   text(str, o) { // o: at, size, right, up, e, w, align, track, show(0..1), ch
     const { at, size } = o, X = o.right || [1, 0, 0], Y = o.up || [0, -1, 0], tr = o.track || 0, e = o.e == null ? 1 : o.e, w = o.w || .85, ch = o.ch || 0, show = o.show == null ? 1 : o.show;

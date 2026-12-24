@@ -1,0 +1,14 @@
+{
+  "title": "WHY THE FIRST VISIT IS SLOW",
+  "sub": "the cache has no copy yet, so the database has to do the work",
+  "seconds": 13,
+  "flow": "browser > cache > server > database > server > cache > browser",
+  "arrows": {
+    "browser > cache": "asks",
+    "cache > server": "miss",
+    "server > database": "query",
+    "database > server": "rows",
+    "cache > browser": "page"
+  },
+  "hot": ["database"]
+}

@@ -24,4 +24,6 @@ A new picture counts as finished only after a person has seen it rendered. Autom
 
 ## Where it stands
 
-Everything above is built and passes its automatic checks. Only the look of the bars, the flow and the wide showpieces has been approved. Still to be seen rendered: the other everyday parts, every Short and in-scene layout, and the sound.
+Steps 1 to 3 are built and pass their automatic checks. Step 4 is on hold: the work now is the tool itself, not connecting it to a show.
+
+Only the look of the bars, the flow and the wide showpieces has been approved. Still to be seen rendered: the other everyday parts, words on flow arrows, arrows that go round a box, every Short and in-scene layout, and the sound.

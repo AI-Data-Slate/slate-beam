@@ -3,7 +3,7 @@ import { Stage } from './stage.js';
 
 export class Recorder extends Stage {
   constructor(W = 1920, H = 1080, { keep = false } = {}) { super(W, H); this.keep = keep; this.reset(); }
-  reset() { this.n = 0; this.texts = []; this.passes = []; this.energy = 0; this.bad = 0; this.stat = { seg: 0, dots: 0 }; }
+  reset() { this.n = 0; this.texts = []; this.troubles = []; this.passes = []; this.energy = 0; this.bad = 0; this.stat = { seg: 0, dots: 0 }; }
   begin(look = {}) { this.reset(); this.look = look; }
   end() { this.flush(); }
 
@@ -18,6 +18,8 @@ export class Recorder extends Stage {
     if (this.n) this.passes.push({ n: this.n, sum: [...sum], hide: !!o.hide, data: this.keep ? this.data.slice(0, this.n * 10) : null });
     this.stat.seg += this.n; this.n = 0;
   }
+
+  trouble(msg) { this.troubles.push(msg); }
 
   // where a run of lettering lands, in page units (1080 tall), and how big it reads there
   noteText(str, o) {

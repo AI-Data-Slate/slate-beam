@@ -13,6 +13,7 @@ export function check(scene, format, { font, data = {}, fps = 10, size } = {}) {
   for (let i = 0; i <= n; i++) {
     const t = Math.min(scene.seconds, i / fps), shot = drawFrame(R, scene, t, { clean: F.clean, hold: true, data }); light.push(R.energy);
     if (R.bad) note('nan', t, 'a stroke has no position (not a number)');
+    for (const m of R.troubles) problems.set(m, m);
     if (t - shot.start > 2.5 && R.stat.seg + R.stat.dots === 0) empty++;
     const T = R.texts.filter(x => x.show > .6);
     for (const x of T) {
