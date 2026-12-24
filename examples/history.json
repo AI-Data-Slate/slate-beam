@@ -1,0 +1,13 @@
+{
+  "title": "AN OLD IDEA, STILL WALKING DOWNHILL",
+  "sub": "how gradient descent became the way models learn",
+  "scale": true,
+  "timeline": [
+    ["1847", "Cauchy describes gradient descent"],
+    ["1951", "Robbins and Monro make it work with noisy steps"],
+    ["1964", "Polyak adds momentum"],
+    ["1986", "Rumelhart, Hinton and Williams train layers with it", "hot"],
+    ["2014", "Kingma and Ba publish Adam"],
+    ["2017", "Loshchilov and Hutter publish AdamW"]
+  ]
+}

@@ -37,6 +37,8 @@ Space is x right, y away from you, z up. `B.cam` starts empty, so call `frame(..
 
 `frame(B, P, {...})` in `src/layout.js` aims the camera. Give it `bounds`, the box your part fills, and it backs off to fit narrow formats. `P.tall` is true for Shorts, `P.min` is the smallest readable size, `P.body` is the free area. Titles and sources are drawn for you; `wordsEnd(B, P, q)` is where they stop in a Short.
 
+For a flat chart use `board(B, P, k)` instead, with `k` the position in the move, 0 to 1. It aims a gentle camera and gives you a sheet `W` by `H` in page units, x right and z up, on which `P.min` is always readable. Draw with its `line`, `dot` and `text`. `axes(...)` adds a grid with round ticks, and `spread(...)` moves labels apart. Keep data and grid both at y = 0, so the camera cannot shift one against the other.
+
 Brightness guide: faint grid 0.1, quiet line 0.3, normal line 0.8, words 1.1, highlight 1.6, the hot moving point 8 to 16. Width 0.7 is a hairline, 1.4 is bold.
 
 ## Rules

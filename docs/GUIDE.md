@@ -70,6 +70,50 @@ Compare two to eight amounts. Values start at zero and cannot be negative.
 
 `"bars": [["Before", 41.5], ["After", 78.2, "hot"]]`. `"hot"` makes one amber. Options: `prefix`, `suffix`, `decimals` (1), `gap_after` (`[2]` leaves a space after the second bar), `orbit` (camera swing in degrees, 26).
 
+### line
+
+One to four lines over time, steps or any other number.
+
+`"line": {"Sonnet": [[1, 20], [2, 35]], "Opus": [[1, 40], [2, 44]]}, "x": "week", "y": "passed (%)"`. Each point is `[x, y]`, and x must go up. `x` and `y` name the axes and are needed: put the unit in them.
+
+| Option | Meaning |
+|---|---|
+| `hot` | The name of the one line drawn in amber |
+| `marks` | Up to four notes on the x axis: `[{"at": 700, "text": "it gets it"}]` |
+| `log_x`, `log_y` | `true` makes each step along the axis a multiplication, such as 1, 10, 100. Values must then be above zero. The axis name says "log scale" |
+
+Each line is named where it ends. A line that stops early is joined to its name by dots. The y axis starts at zero, unless the values are all far from zero; read the lowest number on it. Steps are the line names, then the mark texts, so a mark cannot come before the last line has started. With up to 14 points in a line each point shows as a dot. Keep it under 500; 30 is usually plenty.
+
+### scatter
+
+Up to twelve named points on two scales.
+
+`"scatter": [["Qwen 27B", 4.1, 62], ["Opus", 30, 81, "hot"]], "x": "cost per task ($)", "y": "passed (%)"`. Each point is `[name, x, y]`. `"hot"` makes one amber. `x` and `y` name the axes and are needed.
+
+Options: `better` writes a small "better" with an arrow, top right. It takes `up`, `down`, `left`, `right`, `up-left`, `up-right`, `down-left` or `down-right`. `log_x` and `log_y` work as in `line`, and help when most points sit in one corner.
+
+Names find their own places, with a thin line back to the point when it is crowded. No name is ever left out: if there is no room, two names overlap and `beam check` tells you which. Shorten the names or drop a point. Check the `short` format too, where there is least room.
+
+### timeline
+
+Up to eight events in order. It runs across, or down the page in a Short.
+
+`"timeline": [["1847", "Cauchy describes gradient descent"], ["1965", "a chip law is named", "hot"]]`. Each event is `[when, what]`, both in quotes. `"hot"` makes one amber.
+
+Options: `scale`. With `"scale": true` the gaps match the real time between events. That needs every label to be a year (`1847`) or a date (`2024-05` or `2024-05-17`). If any label is something else, or `scale` is left out, the events are evenly spaced.
+
+Steps are the `when` labels.
+
+### number
+
+One big figure and what it means.
+
+`"number": "2.25x", "means": "as much per task", "was": "1.01", "now": "2.28"`. Write the figure in quotes, with its unit, exactly as it should appear. It is written on stroke by stroke and never counts up. `means` is needed.
+
+Options: `was` and `now` show the two amounts behind the figure. Use both or neither. The tool does not check the sum, so make sure they agree.
+
+Steps are `was`, `now` and `number`.
+
 ### flow
 
 Boxes and arrows with a pulse that follows the path. Up to nine boxes.
