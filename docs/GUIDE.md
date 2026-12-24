@@ -120,9 +120,72 @@ Boxes and arrows with a pulse that follows the path. Up to nine boxes.
 
 `"flow": "you > agent > model > agent > answer"`. Options: `boxes` places them yourself as `[column, row]`, `hot` lists amber boxes, `orbit`.
 
+### equation
+
+A formula worked through with real numbers. The formula is written once. Then each row puts its numbers under the symbols and writes the result. Up to six rows and eight symbols.
+
+```json
+{
+  "equation": "w_new_ = w − η · g",
+  "where": { "w": "the weight", "η": "step size", "g": "the slope" },
+  "rows": [
+    { "w": "0.80", "η": 0.25, "g": "1.60", "result": "0.40" },
+    { "w": "0.40", "η": 0.25, "g": "0.80", "result": "0.20" }
+  ],
+  "compute": "w - η * g",
+  "summary": "each step moves downhill"
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `equation` | The formula as people read it. `x^2^` raises, `x_1_` lowers, fractions use `/` |
+| `rows` | One line of numbers per step: every symbol, and `result` |
+| `compute` | The same formula for the calculator. A row with a wrong `result` is refused. Leave it out and nothing is checked |
+| `where` | What each symbol means, in a few words |
+| `summary` | One closing sentence, shown in a box |
+
+`compute` knows numbers, your symbols, `+ - * / ^`, brackets, `sqrt`, `exp` and `log` (the natural one). It takes the numbers in the row as exact, and the result must match to the last digit shown.
+
+A column shows all its numbers to the same number of places. JSON drops a last zero, so write `"0.60"` in quotes to keep it. The result goes on the side of the `=` that has no numbers. Two symbols side by side, as in `mc^2^`, get a dot between their numbers.
+
+A few signs are not in the lettering, such as `∇`. The check names them and says what to write instead.
+
+Steps: `formula`, `row 1`, `row 2` and so on, `summary`.
+
+### quote
+
+A short quotation on a card, up to 240 characters.
+
+`"quote": "the exact words", "by": "who", "where": "title, date", "stress": "exact"`. You need `by` or `where`. `stress` makes some of the words amber; copy them exactly. The quotation marks are drawn for you. Copy the words from the source itself, not from memory.
+
+Steps: `quote`, `by`.
+
+### terminal
+
+Commands typed out letter by letter, and what came back. Up to twelve lines.
+
+`"terminal": ["$ beam check agent.json", "agent.json (episode): ok"], "hot": [2]`. A line that starts with `$` is typed. Other lines appear at once. `hot` lists the amber lines, counted from 1. Long lines wrap: 33 characters fit on one row of a Short, and 16 rows is the most. Show what the command really printed.
+
+Steps: `line 1`, `line 2` and so on.
+
+### svg
+
+A line drawing you already have, redrawn by the beam.
+
+`"svg": "diagram.svg", "hot": ["cache"], "depth": 0.3`. The path is relative to the scene file. You can also paste the markup itself, starting with `<svg`. `hot` lists ids or classes to make amber. `depth` is how thick the drawing looks, from 0 (flat) to 1.
+
+- Every line is drawn in one weight and one green. Fills are left out, and a filled shape with no line gives its outline. That includes a background rectangle, so delete it if you do not want a frame.
+- Text is redrawn in the beam lettering at the same place and size. If it comes out too small to read, the check says so. Make it bigger in the drawing.
+- Images, masks, clipping, filters, gradient fills, animation and embedded web pages cannot become lines. You get a list of what was found. Change the drawing, or name them in `"ignore": ["image"]` to go on without them. The picture then says what was left out.
+- Arrowheads are drawn as outlines. Style rules can use a tag, a `.class` or an `#id`.
+- Nothing is loaded from outside the file. The most is 2 MB, 5000 elements and 40,000 points.
+
+Steps: `drawing`.
+
 ## Showpieces
 
-Finished pictures of real things. Their data is in the box, so there is nothing to fill in but the words. `examples/reel.json` plays all of them in 90 seconds. Each works in every format; a Short stacks things that sit side by side in an episode.
+Finished pictures of real things. Their data is in the box, so there is nothing to fill in but the words. `examples/reel.json` plays all of them in 90 seconds. `examples/bsd.json` mixes them with a chart and a number to explain the Birch and Swinnerton-Dyer conjecture in 60. Each works in every format; a Short stacks things that sit side by side in an episode.
 
 Beats move their steps. Pin one step and the ones before it stretch to fit, so the picture never waits in the dark.
 

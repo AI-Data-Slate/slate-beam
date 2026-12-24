@@ -21,3 +21,7 @@ slate-beam draws the diagrams for AI Data Slate. Blender stays in charge of sets
 | 4. Show pipeline: clips take the place of still figures on in-scene screens | One existing figure plays as motion in a test shot |
 
 A new picture counts as finished only after a person has seen it rendered. Automatic checks cover layout, reading size and timing, not taste.
+
+## Where it stands
+
+Everything above is built and passes its automatic checks. Only the look of the bars, the flow and the wide showpieces has been approved. Still to be seen rendered: the other everyday parts, every Short and in-scene layout, and the sound.

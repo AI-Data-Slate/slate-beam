@@ -33,14 +33,14 @@ export async function bundle() {
   return code = (await r.outputs[0].text()).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 }
 
-// only the letters this scene can write; numbers and signs are always kept because parts format their own
-export function subset(font, scene) {
-  const used = new Set(' 0123456789.,:;%$+-−=×/()<>#°…·' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + JSON.stringify(scene)); return Object.fromEntries(Object.entries(font).filter(([c]) => used.has(c)));
+// only the letters this scene and its files can write; numbers and signs are always kept because parts format their own
+export function subset(font, scene, data) {
+  const used = new Set(' 0123456789.,:;%$+-−=×/()<>#°…·' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + JSON.stringify(scene) + (JSON.stringify(data ?? '').match(/[^\x00-\x7f]/g) || []).join('')); return Object.fromEntries(Object.entries(font).filter(([c]) => used.has(c)));
 }
 
 export async function html({ scene, data }, format, { size, ...extra } = {}) {
   const F = sized(format, size), first = scene.shots[0], title = first.title || 'slate-beam', alt = scene.shots.map(s => [s.title, s.sub].filter(Boolean).join(': ')).filter(Boolean).join('. ') || 'Animated diagram';
-  const state = JSON.stringify({ font: extra.live ? FONT : subset(FONT, scene), scene, data, w: F.w, h: F.h, clean: !!F.clean, ...extra }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const state = JSON.stringify({ font: extra.live ? FONT : subset(FONT, scene, data), scene, data, w: F.w, h: F.h, clean: !!F.clean, ...extra }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const js = await bundle(), parts = { __TITLE__: esc(title), __ALT__: esc(alt), __STATE__: state, __CODE__: js };
   return readFileSync(join(ROOT, 'web/page.html'), 'utf8').replace(/__(TITLE|ALT|STATE|CODE)__/g, m => parts[m]);
 }

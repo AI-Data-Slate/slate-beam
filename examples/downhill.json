@@ -1,0 +1,13 @@
+{
+  "title": "HOW A MODEL TAKES ONE STEP",
+  "sub": "the loss is w^2^, so the slope g is 2w",
+  "equation": "w_new_ = w − η · g",
+  "where": { "w_new_": "next weight", "w": "the weight", "η": "step size", "g": "the slope" },
+  "rows": [
+    { "w": "0.80", "η": 0.25, "g": "1.60", "result": "0.40" },
+    { "w": "0.40", "η": 0.25, "g": "0.80", "result": "0.20" },
+    { "w": "0.20", "η": 0.25, "g": "0.40", "result": "0.10" }
+  ],
+  "compute": "w - η * g",
+  "summary": "the slope flattens, so the steps get smaller"
+}

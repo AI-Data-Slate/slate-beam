@@ -1,5 +1,5 @@
 // Where things go on the page. One page is 1080 units tall; 16:9 is 1920 wide, 9:16 is 607.5 wide.
-import { TAU, clamp, ease, orbit } from './engine/math.js';
+import { TAU, clamp, ease, lerp, orbit } from './engine/math.js';
 
 export const FORMATS = {
   episode: { w: 1920, h: 1080, fps: 30, about: '16:9 clip for an episode' },
@@ -192,5 +192,47 @@ export function badNumber(v, log) {
 export function badRange(values) {
   const lo = Math.min(...values), hi = Math.max(...values), m = Math.max(Math.abs(lo), Math.abs(hi));
   return hi > lo && hi - lo < m * 1e-6 ? `the values run from ${lo} to ${hi}, too close together for readable tick labels. Subtract a round number from all of them and say so in the axis name` : '';
+}
+
+// ---- lettering a word at a time, so the checker sees where each word is even when the line runs off into the distance.
+// With `marks`, ^2^ raises and _2_ lowers as usual; without, ^ and _ are ordinary characters, as in file_name
+export const measurePlain = (B, str, size) => { let w = 0; for (const c of str) w += (B.font[c] || B.font[' ']).w * size; return w; };
+export function letter(B, str, { marks = false, ...o }) {
+  const { size } = o, X = o.right || [1, 0, 0], Y = o.up || [0, -1, 0], show = o.show == null ? 1 : o.show, wide = s => marks ? B.measure(s, size) : measurePlain(B, s, size), count = s => [...s].filter(c => !marks || (c !== '^' && c !== '_')).length, words = [];
+  if (show <= 0 || !str) return;
+  let mode = ''; for (const s of str.split(marks ? /( +)/ : /( +|[\^_])/)) { const open = mode; if (marks) for (const c of s) if (c === '^' || c === '_') mode = mode === c ? '' : c; if (open && words.length) words[words.length - 1] += s; else if (s) words.push(s); }
+  const full = wide(str), head = show * (count(str) + 1.5); let x = o.align === 'center' ? -full / 2 : o.align === 'right' ? -full : 0, i = 0;
+  for (const s of words) {
+    const n = count(s), at = [0, 1, 2].map(k => (o.at[k] || 0) + X[k] * x), g = B.font[s];
+    if (marks || (s !== '^' && s !== '_')) { if (head > i && s.trim()) B.text(s, { ...o, at, align: 'left', show: Math.min(1, (head - i) / (n + 1.5)) }); }
+    else if (g && head > i) for (const p of g.p) B.poly(p.map(([u, v]) => at.map((a, k) => a + (X[k] * u + Y[k] * v) * size)), o.e == null ? 1 : o.e, o.w || .85, o.ch || 0);
+    x += wide(s); i += n;
+  }
+}
+// lines of [start, end) into `str`, broken at spaces, evened out so the last line is not one stray word
+export function wrapPlain(B, str, size, max) {
+  const fit = room => { const L = []; let a = 0, end = 0; for (const m of str.matchAll(/[^ ]+/g)) { const e = m.index + m[0].length; if (end > a && measurePlain(B, str.slice(a, e), size) > room) { L.push([a, end]); a = m.index; } end = e; } if (end > a) L.push([a, end]); return L; };
+  const L = fit(max); let best = L; for (let r = max * .97; r > max * .5; r *= .97) { const k = fit(r); if (k.length > L.length || k.some(([a, b]) => measurePlain(B, str.slice(a, b), size) > r)) break; best = k; }
+  return best;
+}
+
+// ---- an upright sheet for words and flat drawings. Lay out in page units, x right and y down from the top left of a
+// w by h block; the camera drifts slowly round it and the block always lands inside the page body. The drift makes far
+// edges a little smaller, so lay out words at `sheetMin(P)` or more to stay readable.
+export const sheetMin = P => P.min * 1.2;
+export function sheet(B, P, t, seconds, { w, h, depth = .25, sway = .14 }) {
+  const U = 1 / 250, [x0, y0, x1, y1] = P.body, W = Math.max(w, x1 - x0) * U / 2, H = Math.max(h, y1 - y0) * U / 2, u = ease(t / seconds), az = k => -Math.PI / 2 + lerp(-sway, sway, k), tilt = [.12, .05], mid = .12 + h * U / 2;
+  // `clean: true` only tells frame() to fit the bounds in wide pictures too
+  frame(B, { ...P, clean: true }, { at: [0, 0, mid], az: az(u), el: lerp(...tilt, u), dist: 7, aperture: .002, fog: .15, fogStart: 7.2, sweep: [az(0), az(1)], tilt, bounds: [[-W, 0, mid - H], [W, depth, mid + H]] });
+  const at = (x, y, d = 0) => [(x - w / 2) * U, d, .12 + (h - y) * U], line = (ax, ay, bx, by, e0, e1 = e0, wd = 1, ch = 0, d = 0) => B.seg(...at(ax, ay, d), ...at(bx, by, d), e0, e1, wd, ch);
+  const style = (x, y, size, o) => ({ e: 1, w: 1.1, ...o, at: at(x, y, -.01), right: [U * (o?.squeeze || 1), 0, 0], up: [0, 0, U], size });
+  return {
+    U, at, line, text: (s, x, y, size, o) => letter(B, s, { ...style(x, y, size, o), marks: true }), plain: (s, x, y, size, o) => letter(B, s, style(x, y, size, o)),
+    // a thin glass card: bright front edge, dim back edge, drawn on from the top left as g goes 0 to 1
+    card(ax, ay, bx, by, g, { e = .5, back = .14, d = depth, wd = 1 } = {}) {
+      if (g <= 0) return; const c = [[ax, ay], [bx, ay], [bx, by], [ax, by], [ax, ay]], side = [bx - ax, by - ay, bx - ax, by - ay], total = 2 * (side[0] + side[1]); let left = total * clamp(g);
+      for (let i = 0; i < 4 && left > 0; i++) { const k = Math.min(1, left / side[i]), p = c[i], q = [lerp(p[0], c[i + 1][0], k), lerp(p[1], c[i + 1][1], k)]; line(...p, ...q, e, e, wd); if (d) { line(...p, ...q, back, back, .8, 0, d); B.seg(...at(...p), ...at(...p, d), e * .6, back, .8); } left -= side[i]; }
+    },
+  };
 }
 export { TAU };

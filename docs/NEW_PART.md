@@ -39,6 +39,8 @@ Space is x right, y away from you, z up. `B.cam` starts empty, so call `frame(..
 
 For a flat chart use `board(B, P, k)` instead, with `k` the position in the move, 0 to 1. It aims a gentle camera and gives you a sheet `W` by `H` in page units, x right and z up, on which `P.min` is always readable. Draw with its `line`, `dot` and `text`. `axes(...)` adds a grid with round ticks, and `spread(...)` moves labels apart. Keep data and grid both at y = 0, so the camera cannot shift one against the other.
 
+For words and flat drawings use `sheet(B, P, t, seconds, { w, h })`, also in `src/layout.js`. It stands a block of `w` by `h` page units upright in space, with a slow camera, and gives you `text`, `plain`, `line` and `card` to draw on it. Lay out letters at `sheetMin(P)` or larger. `quote.js` is a short example.
+
 Brightness guide: faint grid 0.1, quiet line 0.3, normal line 0.8, words 1.1, highlight 1.6, the hot moving point 8 to 16. Width 0.7 is a hairline, 1.4 is bold.
 
 ## Rules

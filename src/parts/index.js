@@ -2,13 +2,17 @@
 import bars from './bars.js';
 import curve from './curve.js';
 import descent from './descent.js';
+import equation from './equation.js';
 import flow from './flow.js';
 import line from './line.js';
 import number from './number.js';
 import portrait from './portrait.js';
+import quote from './quote.js';
 import rank from './rank.js';
 import scatter from './scatter.js';
+import svg from './svg.js';
+import terminal from './terminal.js';
 import timeline from './timeline.js';
 import transformer from './transformer.js';
 
-export const PARTS = { bars, line, scatter, number, timeline, flow, descent, transformer, curve, rank, portrait };
+export const PARTS = { bars, line, scatter, number, timeline, flow, equation, quote, terminal, svg, descent, transformer, curve, rank, portrait };

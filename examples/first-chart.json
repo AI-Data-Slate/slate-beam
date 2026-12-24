@@ -1,0 +1,12 @@
+{
+  "title": "FROM NOTHING TO A CHECKED CHART",
+  "sub": "two commands, and no graphics card needed yet",
+  "terminal": [
+    "$ beam new bars chart.json",
+    "wrote chart.json",
+    "next: beam preview chart.json",
+    "$ beam check chart.json",
+    "chart.json (episode): ok"
+  ],
+  "hot": [5]
+}
