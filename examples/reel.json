@@ -1,0 +1,47 @@
+{
+  "shots": [
+    {
+      "title": "THE VALLEY A MODEL TRAINED THROUGH",
+      "sub": "every line is one saved checkpoint, nudged sideways and scored again",
+      "seconds": 17,
+      "source": "EDU-01 toy model, 997,440 weights",
+      "descent": "edu-01"
+    },
+    {
+      "title": "997,440 WEIGHTS. EVERY DOT IS ONE.",
+      "sub": "watch 17 + 42 pass through two layers",
+      "seconds": 16,
+      "source": "EDU-01 toy model, 997,440 weights",
+      "transformer": "edu-01"
+    },
+    {
+      "title": "ONE CURVE, TWO SHAPES",
+      "sub": "every point on the left is a point on the right",
+      "short": { "sub": "every point above is a point below" },
+      "seconds": 17,
+      "source": "curve 37.a1, points from PARI",
+      "curve": "37.a1"
+    },
+    {
+      "title": "RANK: HOW MANY DIRECTIONS THE POINTS RUN",
+      "sub": "and how flat the L-function lands on zero",
+      "seconds": 15,
+      "source": "computed with PARI",
+      "rank": "0-3"
+    },
+    {
+      "title": "LEGENDRE",
+      "sub": "his symbol counts the points",
+      "seconds": 12,
+      "source": "after Julien-Leopold Boilly, 1820",
+      "portrait": "legendre"
+    },
+    {
+      "title": "FOURIER",
+      "sub": "his waves are what the model learned",
+      "seconds": 13,
+      "source": "engraving after Julien-Leopold Boilly",
+      "portrait": "fourier"
+    }
+  ]
+}

@@ -23,17 +23,29 @@ export function wrap(B, str, size, track, max) {
   if (cur) lines.push(cur); return lines;
 }
 
-export function caption(B, P, { title, sub, source }, t) {
+// words of a Short, wrapped, with the height where they end
+function stack(B, P, { title, sub }) {
+  const max = P.w - 2 * P.margin, lines = []; let y = 118, size = 38;
+  if (title) { let L = wrap(B, title, size, .06, max); while (size > 26 && (L.length > 2 || L.some(l => B.measure(l, size, .06) > max))) { size -= 2; L = wrap(B, title, size, .06, max); } for (const l of L) { lines.push([l, y, size]); y += size * 1.22; } }
+  if (sub) for (const l of wrap(B, sub, 24, .02, max)) { lines.push([l, y, 0]); y += 31; }
+  return { lines, end: lines.length ? y - (sub ? 31 : size * 1.22) + 8 : 60 };
+}
+const words = (P, q) => (P.tall && q.short ? { ...q, ...q.short } : q);
+// where the title and subtitle stop, for a part that puts something of its own underneath them in a Short
+export const wordsEnd = (B, P, q) => (P.clean ? 60 : stack(B, P, words(P, q)).end);
+
+// A part can ask for another spot on a wide picture: "top" when its floor is busy, "centre" for a name under a face.
+// `from` and `over` say when the words are written.
+export function caption(B, P, q, t, { place = 'left', from = .4, over = 1.3 } = {}) {
   if (P.clean) return;
-  const show = clamp((t - .4) / 1.3), late = clamp((t - 1.5) / 1.2); B.overlay();
+  const { title, sub, source } = words(P, q), show = clamp((t - from) / over), later = place === 'centre' ? show : clamp(show * 1.4 - .3), late = clamp((t - 1.5) / 1.2); B.overlay();
   if (!P.tall) {
-    if (title) B.text(title, { at: [96, 962], size: 44, track: .10, e: 1.15, w: 1.0, show });
-    if (sub) B.text(sub, { at: [96, 1012], size: 34, track: .02, e: .42, w: .85, show: clamp(show * 1.4 - .3) });
-    if (source) B.text(source, { at: [P.w - 96, 1012], size: 28, align: 'right', e: .34, show: late });
+    const top = place === 'top', mid = place === 'centre', x = mid ? P.w / 2 : 96, y = top ? [112, 164] : [962, 1012], align = mid ? 'center' : 'left';
+    if (title) B.text(title, mid ? { at: [x, y[0]], size: 46, track: .14, align, e: 1.2, show } : { at: [x, y[0]], size: 44, track: .10, e: top ? 1.2 : 1.15, w: 1.0, show });
+    if (sub) B.text(sub, mid ? { at: [x, y[1]], size: 34, align, e: .5, show: later } : { at: [x, y[1]], size: 34, track: .02, e: top ? .5 : .42, w: .85, show: later });
+    if (source) B.text(source, { at: [P.w - 96, top ? 112 : 1012], size: 28, align: 'right', e: .34, show: late });
   } else {
-    const max = P.w - 2 * P.margin; let y = 118, size = 38;
-    if (title) { let L = wrap(B, title, size, .06, max); while (size > 26 && (L.length > 2 || L.some(l => B.measure(l, size, .06) > max))) { size -= 2; L = wrap(B, title, size, .06, max); } for (const l of L) { B.text(l, { at: [P.margin, y], size, track: .06, e: 1.15, w: 1.0, show }); y += size * 1.22; } }
-    if (sub) for (const l of wrap(B, sub, 24, .02, max)) { B.text(l, { at: [P.margin, y], size: 24, track: .02, e: .5, show: clamp(show * 1.4 - .3) }); y += 31; }
+    for (const [l, y, size] of stack(B, P, { title, sub }).lines) B.text(l, size ? { at: [P.margin, y], size, track: .06, e: 1.15, w: 1.0, show } : { at: [P.margin, y], size: 24, track: .02, e: .5, show: later });
     if (source) B.text(source, { at: [P.margin, 900], size: 20, e: .4, show: late });
   }
   B.flush();

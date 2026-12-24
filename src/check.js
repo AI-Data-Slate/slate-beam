@@ -9,18 +9,20 @@ const say = s => `"${s.replace(/[\^_]/g, '')}"`;
 export function check(scene, format, { font, data = {}, fps = 10, size } = {}) {
   const F = sized(format, size), R = new Recorder(F.w, F.h), P = page(R, F.clean), problems = new Map(), n = Math.ceil(scene.seconds * fps); R.font = font;
   const note = (key, t, msg) => { if (!problems.has(key)) problems.set(key, `${t.toFixed(1)} s: ${msg}`); };
-  const seen = new Set(), light = []; let empty = 0;
+  const read = {}, seen = new Set(), light = []; let empty = 0;
   for (let i = 0; i <= n; i++) {
-    const t = Math.min(scene.seconds, i / fps); drawFrame(R, scene, t, { clean: F.clean, hold: true, data }); light.push(R.energy);
+    const t = Math.min(scene.seconds, i / fps), shot = drawFrame(R, scene, t, { clean: F.clean, hold: true, data }); light.push(R.energy);
     if (R.bad) note('nan', t, 'a stroke has no position (not a number)');
-    if (t > 2.5 && R.stat.seg + R.stat.dots === 0) empty++;
+    if (t - shot.start > 2.5 && R.stat.seg + R.stat.dots === 0) empty++;
     const T = R.texts.filter(x => x.show > .6);
     for (const x of T) {
       seen.add(x.str);
       for (const c of x.str) if (c !== '^' && c !== '_' && !font[c]) note('glyph' + c, t, `the lettering has no "${c}" (in ${say(x.str)})`);
       if (x.size < P.min - .5) note('small' + x.str, t, `${say(x.str)} is ${x.size.toFixed(0)} units tall; the smallest readable size here is ${P.min}`);
-      const m = P.tall ? 24 : 48, [a, b, c, d] = x.box; if (a < m || b < m || c > P.w - m || d > 1080 - m / 2) note('edge' + x.str, t, `${say(x.str)} runs too close to the edge or off the picture`);
-      if (P.tall && !F.clean && d > 925) note('ui' + x.str, t, `${say(x.str)} sits where a phone app draws its own buttons`);
+      const m = P.tall ? 24 : 48, [a, b, c, d] = x.box, edge = a < m || b < m || c > P.w - m || d > 1080 - m / 2, ui = P.tall && !F.clean && d > 925;
+      if (x.leaves) { if (!edge && !ui) read[x.str] = (read[x.str] || 0) + 1 / fps; else if (read[x.str] >= 1) continue; } // words a flying camera passes may leave, once they could be read for a second
+      if (edge) note('edge' + x.str, t, `${say(x.str)} runs too close to the edge or off the picture`);
+      if (ui) note('ui' + x.str, t, `${say(x.str)} sits where a phone app draws its own buttons`);
     }
     for (let j = 0; j < T.length; j++) for (let k = j + 1; k < T.length; k++) if (hit(T[j].box, T[k].box, -2)) note('over' + T[j].str + '|' + T[k].str, t, `${say(T[j].str)} and ${say(T[k].str)} overlap`);
   }

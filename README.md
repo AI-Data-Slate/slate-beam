@@ -41,4 +41,4 @@ bun bin/beam.js render my-chart.json --for short   # save the clip
 
 ## Licence
 
-Code: MIT. Lettering: [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine) under the SIL Open Font License ([assets/OFL.txt](assets/OFL.txt)), which also covers the converted copy in `assets/fonts.json`. Greek and maths symbols come from the Hershey Fonts, originally created by Dr. A. V. Hershey while working at the U.S. National Bureau of Standards.
+Code: MIT. Lettering: [Relief SingleLine](https://github.com/isdat-type/Relief-SingleLine) under the SIL Open Font License ([assets/OFL.txt](assets/OFL.txt)), which also covers the converted copy in `assets/fonts.json`. Greek and maths symbols come from the Hershey Fonts, originally created by Dr. A. V. Hershey while working at the U.S. National Bureau of Standards. Portraits and showpiece data: [credits](assets/showpieces/CREDITS.md).

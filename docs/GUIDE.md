@@ -12,6 +12,7 @@ A scene is a JSON file with one part in it. `beam new <part>` writes one that al
 | `illustrative` | `true` if the numbers are made up. The picture then says so |
 | `seconds` | Length. Leave it out and the part picks a sensible one |
 | `voice`, `beats` | Timing to a voice track, below |
+| `short` | Other words for a Short: `{"sub": "..."}` or a `title`. For when "left" becomes "above" |
 | `notes` | For you. Never shown |
 
 ## Timing to the voice
@@ -74,3 +75,45 @@ Compare two to eight amounts. Values start at zero and cannot be negative.
 Boxes and arrows with a pulse that follows the path. Up to nine boxes.
 
 `"flow": "you > agent > model > agent > answer"`. Options: `boxes` places them yourself as `[column, row]`, `hot` lists amber boxes, `orbit`.
+
+## Showpieces
+
+Finished pictures of real things. Their data is in the box, so there is nothing to fill in but the words. `examples/reel.json` plays all of them in 90 seconds. Each works in every format; a Short stacks things that sit side by side in an episode.
+
+Beats move their steps. Pin one step and the ones before it stretch to fit, so the picture never waits in the dark.
+
+### descent
+
+`"descent": "edu-01"`. A small model learning to add, as the valley it trained through. Each line across the valley is one saved checkpoint with every weight nudged sideways and scored again. Green is its score on sums it never saw, amber on sums it was trained on. The gap between them is memorising.
+
+The step counter, the two percentages and the model's answer to 17 + 42 change as it plays. Each is the true value at that moment; between two checkpoints the numbers are read off a straight line and the answer is the nearer one's. Steps: `memorises` and `understands`, when the seen and then the unseen sums pass 90%. Length 16 s.
+
+### transformer
+
+`"transformer": "edu-01"`. All 997,440 weights of the same model, one dot each, and one sum passing through. The arcs are its real attention, the skyline is its real neurons, and the bars at the end are how likely it finds each answer. Steps: `embed`, `layer 1`, `layer 2`, `answer`. Length 14 s.
+
+The title goes at the top here, because the weights fill the floor.
+
+### curve
+
+`"curve": "37.a1"`. One elliptic curve twice: flat, and as a torus. Dots are the first 25 multiples of one point, P. Amber shows P + 2P = 3P, a straight line on the flat curve and a turn on the torus. Steps: `curves`, `points`, `addition`. Length 14 s.
+
+### rank
+
+`"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1: the higher the rank, the flatter it lies. Amber marks the one that does not reach zero. Steps: `rank 0` to `rank 3`. Length 9 s.
+
+Take care with the words. The picture shows the two counts agree for these four curves. That they always agree is the Birch and Swinnerton-Dyer conjecture, which is open in general, so do not write that it is proved.
+
+### portrait
+
+`"portrait": "legendre"` or `"fourier"`. One face, drawn stroke by stroke. `title` is the name and `sub` the line under it. Credit the artist in `source`. Steps: `shading`, `likeness` (the strokes placed by hand), `name`. Length 9 s.
+
+To add a face you need a picture you may use, ideally an engraving, and a small file that says where things are: an outline, the edge of the skin, the eyes and mouth, and a few key strokes. `tools/faces/fourier.json` is a complete one, and the top of `tools/engraving.py` explains each setting. It needs [uv](https://docs.astral.sh/uv/) and takes about half a minute:
+
+```sh
+uv run tools/engraving.py gauss.png gauss.json --out gauss.bin
+```
+
+Then use `"portrait": "gauss.bin"` in a scene file beside it. Expect to adjust the key strokes a few times: they carry the likeness.
+
+Where the data and pictures come from: [credits](../assets/showpieces/CREDITS.md). `tools/pack_showpieces.py` made the data files.
