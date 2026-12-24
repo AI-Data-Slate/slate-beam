@@ -1,0 +1,7 @@
+{
+  "title": "WHY THE SECOND ASK IS FAST",
+  "sub": "the disk is only read the first time",
+  "svg": "assets/cache.svg",
+  "hot": ["answer"],
+  "depth": 0.3
+}

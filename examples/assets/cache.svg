@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <title>An app asks a cache; the cache reads the disk only the first time</title>
+  <defs>
+    <path id="tip" d="M-16-9 0 0-16 9"/>
+    <style>
+      .line { fill: none; stroke: #222; stroke-width: 3 }
+      text { font-size: 32px; text-anchor: middle }
+    </style>
+  </defs>
+  <g class="line">
+    <rect x="20" y="40" width="190" height="110" rx="14"/>
+    <rect x="430" y="40" width="190" height="110" rx="14"/>
+    <path d="M210 75H430"/>
+    <use href="#tip" x="430" y="75"/>
+    <g id="answer">
+      <path d="M430 118H210"/>
+      <use href="#tip" transform="translate(210 118) rotate(180)"/>
+    </g>
+    <path d="M525 150V350" stroke-dasharray="14 10"/>
+    <use href="#tip" transform="translate(525 350) rotate(90)"/>
+    <g transform="translate(525 380)">
+      <ellipse rx="95" ry="30"/>
+      <path d="M-95 0v90a95 30 0 0 0 190 0V0"/>
+    </g>
+  </g>
+  <text x="115" y="106">app</text>
+  <text x="525" y="106">cache</text>
+  <text x="525" y="450">disk</text>
+  <text x="500" y="262" style="text-anchor: end">first time only</text>
+</svg>

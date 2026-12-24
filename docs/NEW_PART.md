@@ -34,6 +34,8 @@ Space is x right, y away from you, z up. `B.cam` starts empty, so call `frame(..
 
 `frame(B, P, {...})` in `src/layout.js` aims the camera. Give it `bounds`, the box your part fills, and it backs off to fit narrow formats. `P.tall` is true for Shorts, `P.min` is the smallest readable size, `P.body` is the free area. Titles and sources are drawn for you.
 
+For words and flat drawings use `sheet(B, P, t, seconds, { w, h })`, also in `src/layout.js`. It stands a block of `w` by `h` page units upright in space, with a slow camera, and gives you `text`, `plain`, `line` and `card` to draw on it. Lay out letters at `sheetMin(P)` or larger. `quote.js` is a short example.
+
 Brightness guide: faint grid 0.1, quiet line 0.3, normal line 0.8, words 1.1, highlight 1.6, the hot moving point 8 to 16. Width 0.7 is a hairline, 1.4 is bold.
 
 ## Rules
