@@ -4,6 +4,8 @@ import { M4, V3, clamp, lerp } from './math.js';
 
 export class Stage {
   constructor(W = 1920, H = 1080) { this.cap = 1 << 14; this.data = new Float32Array(this.cap * 10); this.n = 0; this.W = W; this.H = H; this.font = {}; }
+  // Keep decoded data and GPU buffers until their source changes. Nothing that depends on the time belongs in here.
+  once(name, source, make) { this.kept = this.kept || new Map(); const k = this.kept.get(name); if (k && k.source === source) return k.value; const value = make(source); this.kept.set(name, { source, value }); return value; }
   // the page is always 1080 units tall; its width follows the picture's shape
   get pageW() { return 1080 * this.W / this.H; }
   get portrait() { return this.W < this.H; }

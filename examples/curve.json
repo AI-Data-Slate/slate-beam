@@ -1,0 +1,7 @@
+{
+  "title": "ONE CURVE, TWO SHAPES",
+  "sub": "every point on the left is a point on the right",
+  "short": { "sub": "every point above is a point below" },
+  "source": "curve 37.a1, points from PARI",
+  "curve": "37.a1"
+}

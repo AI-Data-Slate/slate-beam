@@ -3,7 +3,7 @@ import { clamp } from './engine/math.js';
 import { PARTS } from './parts/index.js';
 import { FORMATS, caption, page } from './layout.js';
 
-const COMMON = ['title', 'sub', 'source', 'illustrative', 'seconds', 'voice', 'beats', 'notes'];
+const COMMON = ['title', 'sub', 'source', 'illustrative', 'seconds', 'voice', 'beats', 'short', 'notes'];
 
 export class SceneError extends Error {
   constructor(problems) { super(problems.join('\n')); this.problems = problems; }
@@ -33,7 +33,8 @@ export function schedule(steps, pins) {
   for (let i = 0; i < at.length; i++) {
     if (i in pins) { out[i] = pins[i]; continue; }
     const hi = known.find(k => k > i), lo = known.filter(k => k < i).pop();
-    if (lo == null) out[i] = Math.max(0, pins[hi] - (at[hi] - at[i]) * Math.min(1, pins[hi] / Math.max(1e-6, at[hi])));
+    if (lo == null && steps[i].stretch) out[i] = pins[hi] * at[i] / Math.max(1e-6, at[hi]); // a picture that is already moving slows down or speeds up instead of waiting
+    else if (lo == null) out[i] = Math.max(0, pins[hi] - (at[hi] - at[i]) * Math.min(1, pins[hi] / Math.max(1e-6, at[hi])));
     else if (hi == null) out[i] = pins[lo] + at[i] - at[lo];
     else out[i] = pins[lo] + (pins[hi] - pins[lo]) * (at[i] - at[lo]) / Math.max(1e-6, at[hi] - at[lo]);
   }
@@ -48,6 +49,7 @@ function compileOne(q, where, voices, offset) {
   const key = found[0], part = PARTS[key], known = [...COMMON, key, ...(part.options || [])];
   for (const k of keys) if (!known.includes(k)) err(k, `not a setting for "${key}".${nearest(k, known)}`);
   for (const k of ['title', 'sub', 'source', 'voice']) if (q[k] != null && (typeof q[k] !== 'string' || !q[k].trim())) err(k, 'must be text');
+  if (q.short != null) { if (typeof q.short !== 'object' || Array.isArray(q.short) || !Object.keys(q.short).length || Object.entries(q.short).some(([k, v]) => !['title', 'sub'].includes(k) || typeof v !== 'string' || !v.trim())) err('short', 'must hold the "title" or "sub" a Short shows instead, like {"sub": "other words"}'); }
   if (q.seconds != null && !(q.seconds >= 1 && q.seconds <= 180)) err('seconds', 'must be a number from 1 to 180');
   if (part.measured && !q.source && !q.illustrative) err('source', 'this part shows measured values, so say where they come from. If they are made up, set "illustrative": true and the picture will say so');
   if (q.source && q.illustrative) err('illustrative', 'a picture is either sourced or illustrative, not both');
@@ -95,7 +97,7 @@ export function drawFrame(B, scene, t, { clean = false, hold = false, data = {},
   const T = clamp(t, 0, scene.seconds), i = Math.max(0, scene.shots.findLastIndex(s => T >= s.start - 1e-9)), q = scene.shots[i], u = T - q.start, P = page(B, clean);
   B.begin({ exposure: hold ? 1 : exposure(u, q.seconds) });
   PARTS[q.key].draw(u, B, q, P, data); B.flush();
-  caption(B, P, q, u); B.end(seed);
+  caption(B, P, q, u, PARTS[q.key].words?.(q)); B.end(seed);
   return q;
 }
 export { FORMATS, PARTS };
