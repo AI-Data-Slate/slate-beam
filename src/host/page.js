@@ -1,7 +1,7 @@
 // Read a scene file from disk and turn it into one self-contained page.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { FORMATS, PARTS, SceneError, compile, voicePaths } from '../scene.js';
+import { PARTS, SceneError, compile, sized, voicePaths } from '../scene.js';
 
 export const ROOT = resolve(import.meta.dir, '../..');
 export const FONT = JSON.parse(readFileSync(join(ROOT, 'assets/fonts.json'), 'utf8'));
@@ -38,8 +38,8 @@ export function subset(font, scene) {
   const used = new Set(' 0123456789.,:;%$+-−=×/()<>#°…·' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + JSON.stringify(scene)); return Object.fromEntries(Object.entries(font).filter(([c]) => used.has(c)));
 }
 
-export async function html({ scene, data }, format, extra = {}) {
-  const F = FORMATS[format], first = scene.shots[0], title = first.title || 'slate-beam', alt = scene.shots.map(s => [s.title, s.sub].filter(Boolean).join(': ')).filter(Boolean).join('. ') || 'Animated diagram';
+export async function html({ scene, data }, format, { size, ...extra } = {}) {
+  const F = sized(format, size), first = scene.shots[0], title = first.title || 'slate-beam', alt = scene.shots.map(s => [s.title, s.sub].filter(Boolean).join(': ')).filter(Boolean).join('. ') || 'Animated diagram';
   const state = JSON.stringify({ font: extra.live ? FONT : subset(FONT, scene), scene, data, w: F.w, h: F.h, clean: !!F.clean, ...extra }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const js = await bundle(), parts = { __TITLE__: esc(title), __ALT__: esc(alt), __STATE__: state, __CODE__: js };
   return readFileSync(join(ROOT, 'web/page.html'), 'utf8').replace(/__(TITLE|ALT|STATE|CODE)__/g, m => parts[m]);

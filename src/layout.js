@@ -4,7 +4,7 @@ import { TAU, clamp, orbit } from './engine/math.js';
 export const FORMATS = {
   episode: { w: 1920, h: 1080, fps: 30, about: '16:9 clip for an episode' },
   short: { w: 1080, h: 1920, fps: 30, about: '9:16 clip for a Short' },
-  glass: { w: 1280, h: 960, fps: 30, clean: true, about: '4:3 clip for an in-scene screen, without title or source line' },
+  glass: { w: 1280, h: 960, fps: 30, clean: true, hold: true, about: '4:3 clip for an in-scene screen: no title or source line, no fades' },
   still: { w: 3840, h: 2160, about: '4K picture of one moment' },
   web: { w: 1920, h: 1080, about: 'one self-contained web page that plays live' },
 };

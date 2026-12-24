@@ -1,13 +1,13 @@
 // Watch the whole scene on a Recorder and report anything a viewer would trip over. Draws nothing.
 import { Recorder } from './engine/recorder.js';
-import { FORMATS, drawFrame } from './scene.js';
+import { drawFrame, sized } from './scene.js';
 import { page } from './layout.js';
 
 const hit = (a, b, gap) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > -gap && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > -gap;
 const say = s => `"${s.replace(/[\^_]/g, '')}"`;
 
-export function check(scene, format, { font, data = {}, fps = 10 } = {}) {
-  const F = FORMATS[format], R = new Recorder(F.w, F.h), P = page(R, F.clean), problems = new Map(), n = Math.ceil(scene.seconds * fps); R.font = font;
+export function check(scene, format, { font, data = {}, fps = 10, size } = {}) {
+  const F = sized(format, size), R = new Recorder(F.w, F.h), P = page(R, F.clean), problems = new Map(), n = Math.ceil(scene.seconds * fps); R.font = font;
   const note = (key, t, msg) => { if (!problems.has(key)) problems.set(key, `${t.toFixed(1)} s: ${msg}`); };
   const seen = new Set(), light = []; let empty = 0;
   for (let i = 0; i <= n; i++) {

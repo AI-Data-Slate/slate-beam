@@ -1,15 +1,15 @@
 // Live preview on this computer only: open the page, save the file, the picture updates in place.
 import { watch as watchFile } from 'node:fs';
 import { basename, dirname } from 'node:path';
-import { FORMATS, SceneError } from '../scene.js';
+import { SceneError, sized } from '../scene.js';
 import { check } from '../check.js';
 import { FONT, html, load } from './page.js';
 
-export function preview(file, { format = 'episode', port = 4173, log = console.log } = {}) {
+export function preview(file, { format = 'episode', size, port = 4173, log = console.log } = {}) {
   let cur = null, state = {}, watchers = []; const clients = new Set(), enc = new TextEncoder();
   const read = () => {
     try {
-      cur = load(file); const { problems } = check(cur.scene, format, { font: FONT, data: cur.data, fps: 4 });
+      cur = load(file); const { problems } = check(cur.scene, format, { font: FONT, data: cur.data, fps: 4, size });
       state = { scene: cur.scene, data: cur.data, warn: problems.join('\n') }; rewatch(cur.watch);
     } catch (e) { state = { error: e instanceof SceneError ? e.message : String(e.stack || e) }; if (!watchers.length) rewatch([file]); }
     return state;
@@ -26,8 +26,8 @@ export function preview(file, { format = 'episode', port = 4173, log = console.l
       if (u.pathname === '/events') { let c; return new Response(new ReadableStream({ start(k) { c = k; clients.add(k); k.enqueue(enc.encode(`data: ${JSON.stringify(state.error ? state : { warn: state.warn })}\n\n`)); }, cancel() { clients.delete(c); } }), { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } }); }
       if (u.pathname !== '/') return text('not found', 404);
       if (!cur) return text(state.error + '\n\nFix the file, then reload this page.', 422);
-      return text(await html(cur, format, { live: true }), 200, 'text/html');
+      return text(await html(cur, format, { live: true, size }), 200, 'text/html');
     },
   });
-  return { url: `http://127.0.0.1:${server.port}/`, state: () => state, stop: () => { clearTimeout(timer); watchers.forEach(w => w.close()); for (const c of clients) try { c.close(); } catch {} server.stop(true); }, size: FORMATS[format] };
+  return { url: `http://127.0.0.1:${server.port}/`, state: () => state, stop: () => { clearTimeout(timer); watchers.forEach(w => w.close()); for (const c of clients) try { c.close(); } catch {} server.stop(true); }, size: sized(format, size) };
 }

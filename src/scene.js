@@ -9,6 +9,14 @@ export class SceneError extends Error {
   constructor(problems) { super(problems.join('\n')); this.problems = problems; }
 }
 
+// a format, optionally at another size: "1180x640" fits a clip to the exact hole it has to fill
+export function sized(name, size) {
+  const F = FORMATS[name]; if (!size) return { name, ...F };
+  const m = /^(\d{2,5})x(\d{2,5})$/.exec(size), w = +m?.[1], h = +m?.[2];
+  if (!m || w % 2 || h % 2 || w < 320 || h < 240 || w > 7680 || h > 4320) throw new SceneError([`size "${size}" must look like 1180x640: even numbers, from 320x240 up to 7680x4320`]);
+  return { name, ...F, w, h };
+}
+
 const distance = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const q = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } } return m[b.length]; };
 const nearest = (w, list) => { const c = list.map(x => [distance(w.toLowerCase(), x.toLowerCase()), x]).sort((a, b) => a[0] - b[0])[0]; return c && c[0] <= Math.max(1, Math.ceil(w.length / 3)) ? ` Did you mean "${c[1]}"?` : ''; };
 

@@ -47,9 +47,19 @@ Each shot is a full scene and they play in order. A `voice` beside `shots` cover
 |---|---|---|
 | `episode` | 1920x1080, 30 fps | `--scale 2` gives 4K |
 | `short` | 1080x1920, 30 fps | Words move to the top, clear of the app's buttons |
-| `glass` | 1280x960, 30 fps | For a screen inside a set. No title or source: put the source elsewhere in the shot |
+| `glass` | 1280x960, 30 fps | For a screen inside a set. It does not fade, so the last frame can be held. No title or source: put the source elsewhere in the shot |
 | `still` | 3840x2160 | `--at 6.5` picks the moment |
 | `web` | One HTML file | Plays live, no network needed |
+
+`--size 1180x640` changes any format to an exact size, for example to fill a panel inside a set. Run the check with the same `--size` first.
+
+## Sound
+
+Clips are silent unless you ask. `--sound` adds a quiet track made from the scene: a low hum, a pen that is heard while the beam draws, and a soft note as each step lands. `beam sound my-scene.json` saves only the track. Leave it off under a voice that already has a music bed.
+
+## Gallery
+
+`beam gallery examples/*.json --out gallery` builds a folder with every scene playing live, one at a time. Open `gallery/index.html`.
 
 ## Parts
 
