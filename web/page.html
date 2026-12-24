@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #8fe0ac; font: 15px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  body { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  #stage { display: grid; place-items: center; min-height: 0; } #stage.stale canvas { opacity: .35; }
+  canvas { max-width: 100%; max-height: 100%; min-height: 0; display: block; }
+  nav { display: flex; gap: 16px; align-items: center; padding: 6px 16px; }
+  button { font: inherit; color: #b9f5cb; background: none; border: 1px solid #2f6b45; border-radius: 4px; min-width: 5.5em; min-height: 36px; cursor: pointer; }
+  button:hover { border-color: #54e88c; } :focus-visible { outline: 2px solid #54e88c; outline-offset: 2px; }
+  input { flex: 1; min-width: 60px; min-height: 36px; accent-color: #54e88c; }
+  #clock { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
+  #msg { position: fixed; inset: 0 0 auto 0; margin: 0; color: #f4c766; background: #000d; padding: 16px; white-space: pre-wrap; font: inherit; } #msg[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" role="img" aria-label="__ALT__"></canvas></div>
+<nav><button id="play" type="button">Play</button><input id="at" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position in the animation"><span id="clock"></span></nav>
+<pre id="msg" role="alert" hidden></pre>
+<script>window.BEAM = __STATE__;</script>
+<script type="module">__CODE__</script>
+</body>
+</html>

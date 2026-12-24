@@ -1,0 +1,14 @@
+{
+  "name": "slate-beam",
+  "version": "0.1.0",
+  "description": "Phosphor-on-black 3D diagrams and animations from small text files",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": { "beam": "bin/beam.js" },
+  "engines": { "bun": ">=1.3" },
+  "scripts": {
+    "test": "bun test",
+    "check": "bun bin/beam.js check examples/*.json && bun bin/beam.js check --for short examples/*.json"
+  }
+}

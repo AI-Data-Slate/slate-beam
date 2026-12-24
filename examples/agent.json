@@ -1,0 +1,7 @@
+{
+  "title": "WHAT AN AGENT ACTUALLY DOES",
+  "sub": "it loops until the model stops asking for tools",
+  "seconds": 12,
+  "boxes": { "you": [0, 1], "agent": [1, 1], "model": [2, 0], "tools": [2, 2], "answer": [3, 1] },
+  "flow": "you > agent > model > agent > tools > agent > model > agent > answer"
+}

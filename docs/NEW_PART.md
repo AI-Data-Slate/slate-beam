@@ -1,0 +1,46 @@
+# Adding a part
+
+A part is one file in `src/parts/`, plus one line in `src/parts/index.js`. Copy `bars.js` as a starting point.
+
+```js
+export default {
+  about: 'One line for "beam parts"',
+  measured: true,            // true if it shows data: the scene must then name a source
+  seconds: 9,                // usual length
+  options: ['decimals'],     // settings it accepts besides its own key and the common ones
+  starter: { ... },          // a complete scene that "beam new" writes; must pass the check in every format
+  validate(q, err) {},       // err('path', 'what is wrong and what to do'); report everything, do not throw
+  steps(q) {},               // [{ name, at, for }] what appears, when, and how long it takes. Beats move these
+  draw(t, B, q, P, data) {}, // draw the moment t (seconds). q.at[i] is when step i starts, after beats
+  load(q, io) {},            // optional: io.read(path) or io.asset(path) returns bytes; return { key: data }
+};
+```
+
+`load` runs on the computer, never in the browser. Its result arrives in `draw` as `data`.
+
+## Drawing
+
+Space is x right, y away from you, z up. `B.cam` starts empty, so call `frame(...)` first.
+
+| Call | Draws |
+|---|---|
+| `B.seg(ax,ay,az, bx,by,bz, e0,e1, width, ch)` | A line. `e` is brightness at each end; `ch` 1 is amber |
+| `B.dot([x,y,z], e, width, ch)` | A point of light |
+| `B.poly(points, e, width, ch)` | A path; `e` can be a function of position 0 to 1 |
+| `B.text(str, {at, size, right, up, align, e, w, ch, show})` | Lettering. `show` 0 to 1 writes it on. `^2^` raises, `_2_` lowers |
+| `B.overlay()` | Switches to flat page units: 1080 tall, y down |
+| `B.flush({hide, bias, ghost})` | Sends strokes. Call before changing camera and at the end |
+| `B.mesh`, `B.occlude`, `B.fill` | A solid that hides strokes behind it and catches rim light |
+
+`frame(B, P, {...})` in `src/layout.js` aims the camera. Give it `bounds`, the box your part fills, and it backs off to fit narrow formats. `P.tall` is true for Shorts, `P.min` is the smallest readable size, `P.body` is the free area. Titles and sources are drawn for you.
+
+Brightness guide: faint grid 0.1, quiet line 0.3, normal line 0.8, words 1.1, highlight 1.6, the hot moving point 8 to 16. Width 0.7 is a hairline, 1.4 is bold.
+
+## Rules
+
+- Draw from `t` alone. Keep nothing between frames, so any frame can be drawn by itself.
+- Never count a number up. Write the final value when its mark arrives.
+- One amber accent per picture.
+- If something is missing or summarised, say so on screen.
+
+Run `bun test`. It checks your starter in every format and plants faults to prove the checker works. The golden strokes in `test/golden.json` hold pictures that a person has looked at and approved; record new ones only after that.

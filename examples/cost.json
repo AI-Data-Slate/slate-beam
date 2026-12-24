@@ -1,0 +1,14 @@
+{
+  "title": "SAME PRICE LIST, BIGGER BILL",
+  "sub": "estimated API cost of the same coding tasks",
+  "source": "SHORT25 bench, 1-hour cache rate",
+  "prefix": "$",
+  "decimals": 2,
+  "gap_after": [2],
+  "bars": [
+    ["Sonnet 5.5", 1.0146],
+    ["Sonnet 5.6", 2.2785, "hot"],
+    ["Opus 5.5", 1.2866],
+    ["Opus 5.6", 2.3113, "hot"]
+  ]
+}
