@@ -3,7 +3,7 @@
 import { clamp } from './engine/math.js';
 
 export class SvgError extends Error {}
-export const LIMITS = { bytes: 2_000_000, elements: 5000, depth: 60, points: 40000, words: 300 };
+export const LIMITS = { bytes: 2_000_000, elements: 5000, depth: 60, points: 40000, words: 300, work: 1e6 };
 const no = m => { throw new SvgError(m); };
 
 // ---- markup
@@ -159,6 +159,10 @@ function crop(run, [x, y, w, h]) {
   return out;
 }
 
+const inverse = ([a, b, c, d, e, f]) => { const k = a * d - b * c; return k ? [d / k, -b / k, -c / k, a / k, (c * f - d * e) / k, (b * e - a * f) / k] : null; };
+// keep what lies inside a box that may itself be turned, such as the edge of an arrowhead
+const within = (run, { m, back, room }) => crop(run.map(p => apply(back, p)), room).map(r => r.map(p => apply(m, p)));
+
 // ---- styles: plain tag, .class, #id and * rules. Anything cleverer is reported
 const CSS_NAME = /^(?:\*|[A-Za-z][\w-]*)?(?:[.#][A-Za-z_][\w-]*)?$/;
 const declarations = s => s.split(';').map(d => { const k = d.indexOf(':'); return k < 0 ? null : [d.slice(0, k).trim().toLowerCase(), d.slice(k + 1).replace('!important', '').trim()]; }).filter(Boolean);
@@ -175,27 +179,37 @@ function css(src, rules, lost) {
 }
 
 const PASSED = ['fill', 'stroke', 'visibility', 'font-size', 'text-anchor', 'dominant-baseline', 'stroke-dasharray', 'fill-opacity', 'stroke-opacity', 'marker-start', 'marker-mid', 'marker-end', 'marker', 'stroke-width'];
-const OWN = ['display', 'opacity', 'clip-path', 'mask', 'filter', 'transform'], EFFECT = { 'clip-path': 'clipPath', mask: 'mask', filter: 'filter' };
+const OWN = ['display', 'opacity', 'clip-path', 'mask', 'filter', 'transform', 'transform-origin', 'transform-box', 'overflow'], EFFECT = { 'clip-path': 'clipPath', mask: 'mask', filter: 'filter' };
 const SILENT = new Set(['defs', 'title', 'desc', 'metadata', 'style', 'symbol', 'linearGradient', 'radialGradient', 'pattern', 'marker', 'clipPath', 'mask', 'filter', 'view']);
 const SHAPES = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse']), ANIMATED = new Set(['animate', 'animateTransform', 'animateMotion', 'set', 'animateColor', 'discard']);
 
 // returns { box, lines: [{ p, hot }], words: [{ s, at, size, right, up, anchor, hot }], lost: { name: count }, names, unmatched }
 export function parseSvg(src, { hot = [] } = {}) {
-  const root = parseXml(src), ids = new Map(), names = new Set(), rules = [], lost = {}, lines = [], words = [], found = new Set(); let visited = 0, points = 0;
+  const root = parseXml(src), ids = new Map(), names = new Set(), rules = [], lost = {}, lines = [], words = [], found = new Set(); let visited = 0, points = 0, work = 0;
+  // everything that takes time is counted here, also what ends up outside the picture
+  const spend = n => { if ((work += n) > LIMITS.work) no('takes too much work to draw once its repeated parts are counted. Simplify the drawing'); };
   const lose = (n, k = 1) => { lost[n] = (lost[n] || 0) + k; };
   (function scan(el) { const id = el.at.get('id'); if (id) { if (!ids.has(id)) ids.set(id, el); names.add(id); } for (const c of classes(el)) names.add(c); if (el.tag === 'style') css(el.kids.map(k => k.text || '').join(''), rules, lose); for (const k of el.kids) if (k.tag) scan(k); })(root);
   rules.sort((a, b) => a.rank - b.rank);
 
   function style(el, up) {
-    const v = {}, cl = classes(el), id = el.at.get('id'), take = (k, x) => { if (x !== 'inherit') v[k] = x; };
+    let size = 0; for (const x of el.at.values()) size += x.length; spend(1 + size / 8 + rules.length / 50);
+    const v = {}, cl = new Set(classes(el)), id = el.at.get('id'), take = (k, x) => { if (x !== 'inherit') v[k] = x; };
     for (const k of [...PASSED, ...OWN]) if (el.at.has(k)) take(k, el.at.get(k).trim());
-    for (const r of rules) if ((!r.tag || r.tag === el.tag) && (!r.mark || (r.mark[0] === '#' ? r.mark.slice(1) === id : cl.includes(r.mark.slice(1))))) for (const [k, x] of r.body) take(k, x);
+    for (const r of rules) if ((!r.tag || r.tag === el.tag) && (!r.mark || (r.mark[0] === '#' ? r.mark.slice(1) === id : cl.has(r.mark.slice(1))))) { spend(r.body.length / 4); for (const [k, x] of r.body) take(k, x); }
     if (el.at.has('style')) for (const [k, x] of declarations(el.at.get('style'))) take(k, x);
     const s = {}; for (const k of PASSED) s[k] = v[k] ?? up[k]; for (const k of OWN) s[k] = v[k];
     const fs = v['font-size'] ?? (v.font && /\b\d{1,5}(?:\.\d{1,5})?(?:px|pt|em|rem)\b/.exec(v.font)?.[0]);
     s.size = fs == null ? up.size : SIZES[fs] ?? len(fs, up.size, { full: up.size, em: up.size });
-    const mine = hot.filter(h => h === id || cl.includes(h)); mine.forEach(h => found.add(h)); s.hot = up.hot || mine.length > 0;
-    s.m = mul(up.m, s.transform ? transform(s.transform.replace(/deg|px/g, '')) : I); s.vw = up.vw; s.vh = up.vh; s.inMarker = up.inMarker; return s;
+    const mine = hot.filter(h => h === id || cl.has(h)); mine.forEach(h => found.add(h)); s.hot = up.hot || mine.length > 0;
+    s.m = mul(up.m, turned(s, up)); s.vw = up.vw; s.vh = up.vh; s.inMarker = up.inMarker; s.clip = up.clip; return s;
+  }
+  function turned(s, up) { // a transform turns about the corner of the drawing unless transform-origin names another spot
+    const T = s.transform ? transform(s.transform.replace(/deg|px/g, '')) : I; if (!s.transform || !s['transform-origin']) return T;
+    if (s['transform-box'] && s['transform-box'] !== 'view-box') { lose('transform-box'); return T; }
+    let [a, b = 'center'] = s['transform-origin'].split(/\s+/); if (/^(top|bottom)$/.test(a) || /^(left|right)$/.test(b)) [a, b] = [b, a];
+    const PLACE = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' }, x = len(PLACE[a] || a, 0, { full: up.vw, em: s.size }), y = len(PLACE[b] || b, 0, { full: up.vh, em: s.size });
+    return mul(mul([1, 0, 0, 1, x, y], T), [1, 0, 0, 1, -x, -y]);
   }
   const off = v => v != null && parseFloat(v) === 0, paint = (v, o) => v === 'none' || v === 'transparent' || off(o) ? '' : v.startsWith('url(') ? 'url' : 'plain';
   const local1 = (el, what) => { const h = (el.at.get('href') || '').trim(); if (!h.startsWith('#')) no(`${what} points at ${quote(h)}. Only parts of the same drawing can be used, as "#name"`); const t = ids.get(h.slice(1)); return t || no(`${what} points at "${h.slice(0, 40)}", which is not in the drawing`); };
@@ -242,19 +256,23 @@ export function parseSvg(src, { hot = [] } = {}) {
     if (!s.inMarker && ['line', 'path', 'polyline', 'polygon'].includes(tag)) markers(tag, runs.filter(r => r.length > 1), s, next);
     if (!drawn) runs = runs.map(r => r[0][0] === r.at(-1)[0] && r[0][1] === r.at(-1)[1] ? r : [...r, r[0]]); // a fill always closes its shape
     else if (s['stroke-dasharray'] && s['stroke-dasharray'] !== 'none') { let d = s['stroke-dasharray'].split(/[\s,]+/).filter(Boolean).map(x => len(x, 0, { full: s.vw, em: s.size })); if (d.length % 2) d = [...d, ...d]; const sum = d.reduce((a, b) => a + b, 0); if (d.every(x => x >= 0) && sum * size > tol * 8) runs = runs.flatMap(r => dashes(r, d)); }
-    for (const r of runs) { if (r.length < 2) continue; const p = r.map(x => apply(s.m, x)); for (const c of box ? crop(p, box) : [p]) { if (c.length < 2) continue; if ((points += c.length) > LIMITS.points) no(`needs more than ${LIMITS.points} points. Simplify the drawing`); lines.push({ p: c, hot: s.hot }); } }
+    for (const r of runs) { spend(r.length); if (r.length < 2) continue; const p = r.map(x => apply(s.m, x)); for (const c of (s.clip ? within(p, s.clip) : [p]).flatMap(p => (box ? crop(p, box) : [p]))) { if (c.length < 2) continue; if ((points += c.length) > LIMITS.points) no(`needs more than ${LIMITS.points} points. Simplify the drawing`); lines.push({ p: c, hot: s.hot }); } }
   }
 
   // arrowheads and dots at the ends of a line. The middle of a path is not known once it is flattened, so that one is reported
   function markers(tag, runs, s, trail) {
-    if (!runs.length) return; const unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }, a = runs[0], b = runs.at(-1);
+    if (!runs.length) return; const tidy = r => r.filter((p, i) => !i || p[0] !== r[i - 1][0] || p[1] !== r[i - 1][1]), unit = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }, a = tidy(runs[0]), b = tidy(runs.at(-1)); if (a.length < 2 || b.length < 2) return;
     for (const [k, spots] of [['marker-start', () => [[a[0], unit(a[0], a[1])]]], ['marker-mid', () => a.slice(1, -1).map((p, i) => { const u = unit(a[i], p), v = unit(p, a[i + 2]); return [p, [u[0] + v[0], u[1] + v[1]]]; })], ['marker-end', () => [[b.at(-1), unit(b.at(-2), b.at(-1))]]]]) {
       const v = s[k] ?? s.marker; if (!v || v === 'none') continue; const id = /^url\(\s*["']?#([^"')]{1,200})["']?\s*\)/.exec(v)?.[1]; if (!id) { lose('marker'); continue; }
       const el = ids.get(id); if (el?.tag !== 'marker') continue; if (k === 'marker-mid' && tag === 'path') { lose('marker in the middle of a path'); continue; }
       const big = el.at.get('markerUnits') === 'userSpaceOnUse' ? 1 : len(s['stroke-width'], 1, { full: s.vw, em: s.size }), [f, vw, vh] = fit(el, len(el.at.get('markerWidth'), 3), len(el.at.get('markerHeight'), 3)), ref = apply(f, [len(el.at.get('refX'), 0, { full: vw }), len(el.at.get('refY'), 0, { full: vh })]), o = (el.at.get('orient') || '0').trim();
+      const room = el.at.get('viewBox') ? viewBox(el.at.get('viewBox')) : [0, 0, len(el.at.get('markerWidth'), 3), len(el.at.get('markerHeight'), 3)];
+      const base = style(el, { fill: 'black', stroke: 'none', visibility: 'visible', size: 16, m: I, hot: s.hot, vw, vh, inMarker: true });
       for (const [p, d] of spots()) {
+        spend(4);
         const back = k === 'marker-start' && o === 'auto-start-reverse' ? 180 : 0, turn = o.startsWith('auto') ? Math.atan2(d[1], d[0]) * 180 / Math.PI + back : parseFloat(o) || 0;
-        const m = [[1, 0, 0, 1, ...p], MOVES.rotate[1]([turn]), [big, 0, 0, big, 0, 0], [1, 0, 0, 1, -ref[0], -ref[1]], f].reduce(mul, s.m), st = style(el, { fill: 'black', stroke: 'none', visibility: 'visible', size: 16, m, hot: s.hot, vw, vh, inMarker: true });
+        const m = [[1, 0, 0, 1, ...p], MOVES.rotate[1]([turn]), [big, 0, 0, big, 0, 0], [1, 0, 0, 1, -ref[0], -ref[1]], f].reduce(mul, s.m), st = { ...base, m };
+        if (!/^(visible|auto)$/.test(st.overflow || '')) { const back = inverse(m); if (!back) continue; st.clip = { m, back, room }; }
         if (st.display !== 'none') for (const c of el.kids) if (c.tag) walk(c, st, [...trail, el]);
       }
     }
@@ -267,7 +285,7 @@ export function parseSvg(src, { hot = [] } = {}) {
       if (top || x != null || y != null) runs.push(cur = { x: (x ?? cur?.x ?? 0) + dx, y: (y ?? cur?.y ?? 0) + dy, s: '', st: null });
       else if (!cur.s.trim()) { cur.x += dx; cur.y += dy; }
       for (const k of e.kids) {
-        if (k.text != null) { if (paint(s.fill, s['fill-opacity']) || paint(s.stroke, s['stroke-opacity'])) { cur.s += k.text; if (!cur.st && k.text.trim()) cur.st = s; } continue; }
+        if (k.text != null) { spend(k.text.length / 8); if (paint(s.fill, s['fill-opacity']) || paint(s.stroke, s['stroke-opacity'])) { cur.s += k.text; if (!cur.st && k.text.trim()) cur.st = s; } continue; }
         if (k.tag === 'title' || k.tag === 'desc') continue; if (ANIMATED.has(k.tag)) { lose('animation'); continue; }
         if (k.tag !== 'tspan' && k.tag !== 'a') { lose(k.tag.slice(0, 30)); continue; }
         if (++visited > LIMITS.elements) no(`draws more than ${LIMITS.elements} elements. Simplify the drawing`);

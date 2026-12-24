@@ -1,5 +1,5 @@
 // Live preview on this computer only: open the page, save the file, the picture updates in place.
-import { watch as watchFile } from 'node:fs';
+import { existsSync, watch as watchFile } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { SceneError, sized } from '../scene.js';
 import { check } from '../check.js';
@@ -11,12 +11,12 @@ export function preview(file, { format = 'episode', size, port = 4173, log = con
     try {
       cur = load(file); const { problems } = check(cur.scene, format, { font: FONT, data: cur.data, fps: 4, size });
       state = { scene: cur.scene, data: cur.data, warn: problems.join('\n') }; rewatch(cur.watch);
-    } catch (e) { state = { error: e instanceof SceneError ? e.message : String(e.stack || e) }; if (!watchers.length) rewatch([file]); }
+    } catch (e) { state = { error: e instanceof SceneError ? e.message : String(e.stack || e) }; rewatch([file, ...(e.watch || [])]); } // also watch the file that is broken, so fixing it is noticed
     return state;
   };
   const push = () => { const s = read(); log(s.error ? `problem:\n${s.error}` : s.warn ? `updated, with warnings:\n${s.warn}` : 'updated'); const b = enc.encode(`data: ${JSON.stringify(s)}\n\n`); for (const c of clients) try { c.enqueue(b); } catch { clients.delete(c); } };
   // editors often save by replacing the file, so watch the folder and filter by name
-  let timer; const rewatch = files => { watchers.forEach(w => w.close()); const by = {}; for (const f of files) (by[dirname(f) || '.'] = by[dirname(f) || '.'] || new Set()).add(basename(f)); watchers = Object.entries(by).map(([d, names]) => watchFile(d, (_, n) => { if (!n || names.has(n)) { clearTimeout(timer); timer = setTimeout(push, 60); } })); };
+  let timer; const rewatch = files => { watchers.forEach(w => w.close()); const by = {}; for (const f of files) (by[dirname(f) || '.'] = by[dirname(f) || '.'] || new Set()).add(basename(f)); watchers = Object.entries(by).filter(([d]) => existsSync(d)).map(([d, names]) => watchFile(d, (_, n) => { if (!n || names.has(n)) { clearTimeout(timer); timer = setTimeout(push, 60); } })); };
   read();
   const text = (s, status = 200, type = 'text/plain') => new Response(s, { status, headers: { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store' } });
   const server = Bun.serve({

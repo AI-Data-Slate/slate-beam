@@ -179,9 +179,12 @@ export function axes(B, P, b, t, { x, y, right = 0, above = 0, corner = 0 }) {
 }
 
 // plain-English trouble with a piece of text or a number, or '' when it is fine
-export function badText(s, max) {
-  if (typeof s !== 'string' || !s.trim()) return 'must be text, and not blank';
+export function badMarks(s) {
   for (const [c, does] of [['_', 'lowers'], ['^', 'raises']]) if (s.split(c).length % 2 === 0) return `"${s}" has a single "${c}", which ${does} everything after it. Use a space, or put one on each side, like "x${c}2${c}"`;
+  return '';
+}
+export function badText(s, max) {
+  if (typeof s !== 'string' || !s.trim()) return 'must be text, and not blank'; const m = badMarks(s); if (m) return m;
   const n = [...s.replace(/[\^_]/g, '')].length; return n > max ? `"${s}" is ${n} letters long; shorten it to ${max} or fewer so it can be read` : '';
 }
 export function badNumber(v, log) {

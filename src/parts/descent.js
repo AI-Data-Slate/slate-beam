@@ -62,7 +62,7 @@ export default {
     B.dot([xc, 0, cur.zv + .012], 18 * clamp(t), 4.2); B.dot([xc, 0, cur.zv + .012], .8 * clamp(t), 18);
     B.flush({ hide: true, bias: .06, ghost: .55 });
     // the readout: every value is the true one for the moment shown
-    const step = String(Math.round(cur.s)).padStart(4, '0'), ok = cur.pred === 59, pc = v => Math.round(v * 100) + '%', hot = { e: ok ? 1.8 : 1, w: 1.2, ch: ok ? 0 : 1 };
+    const step = String(Math.round(cur.s)).padStart(4, '0'), ok = cur.pred === 59, pc = v => (v < 1 ? Math.min(99, Math.round(v * 100)) : 100) + '%', hot = { e: ok ? 1.8 : 1, w: 1.2, ch: ok ? 0 : 1 };
     if (!P.tall) {
       const X = 96; B.dim(60, 60, 340, 380, .86 * show); if (wide) B.dim(70, 900, 1040, 130, .86 * show); B.overlay();
       B.text('STEP', { at: [X, 118], size: 34, track: .16, e: .45, show }); B.text(step, { at: [X - 4, 224], size: 124, track: .02, e: 1.05, w: 1.25, show });

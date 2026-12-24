@@ -1,6 +1,6 @@
 // Flow: boxes with a pulse travelling between them. "flow": "you > agent > model > agent > answer"
 import { clamp, ease, lerp } from '../engine/math.js';
-import { floor, frame } from '../layout.js';
+import { badMarks, floor, frame } from '../layout.js';
 
 const hopsOf = q => q.flow.split('>').map(s => s.trim());
 
@@ -21,15 +21,17 @@ export default {
     if (typeof q.flow !== 'string') return err('flow', 'must be names joined by ">", like "you > model > answer"');
     const hops = hopsOf(q); if (hops.length < 2 || hops.some(h => !h)) return err('flow', 'needs at least two names joined by ">", with none left blank');
     hops.forEach((h, i) => { if (i && h === hops[i - 1]) err('flow', `"${h}" points at itself`); });
+    for (const h of new Set(hops)) if (badMarks(h)) err('flow', badMarks(h));
+    if (q.orbit != null && !(Number.isFinite(q.orbit) && Math.abs(q.orbit) <= 90)) err('orbit', 'must be a number of degrees from -90 to 90');
     if (new Set(hops).size > 9) err('flow', 'more than nine boxes will not be readable; split it into shots');
     if (q.boxes != null) {
       if (typeof q.boxes !== 'object' || Array.isArray(q.boxes)) return err('boxes', 'must map each name to [column, row]');
-      for (const h of new Set(hops)) if (!q.boxes[h]) err(`boxes.${h}`, 'is in the flow but has no position');
+      for (const h of new Set(hops)) if (!Object.hasOwn(q.boxes, h)) err(`boxes.${h}`, 'is in the flow but has no position');
       const spots = {}; for (const [k, p] of Object.entries(q.boxes)) { if (!Array.isArray(p) || p.length !== 2 || !p.every(v => Number.isFinite(v) && v >= 0)) err(`boxes.${k}`, 'must be [column, row], counted from 0'); else if (spots[p]) err(`boxes.${k}`, `sits on top of "${spots[p]}"`); else spots[p] = k; }
     }
     if (q.hot != null && !(Array.isArray(q.hot) && q.hot.every(h => hops.includes(h)))) err('hot', 'must list box names from the flow');
   },
-  steps(q) { const h = hopsOf(q), T = q.seconds || Math.max(9, 3.2 + (h.length - 1) * 1.1), dt = (T - 3.2) / (h.length - 1); return h.map((name, i) => ({ name, at: 2 + i * dt, for: 1.2 })); },
+  steps(q) { const h = hopsOf(q), T = q.seconds ? Math.max(q.seconds, 3.2 + (h.length - 1) * .35) : Math.max(9, 3.2 + (h.length - 1) * 1.1), dt = (T - 3.2) / (h.length - 1); return h.map((name, i) => ({ name, at: 2 + i * dt, for: 1.2 })); },
   draw(t, B, q, P) {
     const pos = place(q), names = Object.keys(pos), hops = hopsOf(q), links = new Set(hops.slice(1).map((b, i) => hops[i] + '>' + b)), v = P.tall, W = .92, H = .40, d = .24, up = [0, 0, 1], right = [1, 0, 0];
     const cx = Math.max(...names.map(k => pos[k][0])) / 2, cz = Math.max(...names.map(k => pos[k][1])) / 2, C = k => v ? [(pos[k][1] - cz) * 1.10, .70 - (pos[k][0] - cx) * .92] : [(pos[k][0] - cx) * 1.42, .70 - (pos[k][1] - cz) * .78];

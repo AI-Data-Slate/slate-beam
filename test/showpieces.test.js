@@ -8,7 +8,7 @@ import { Recorder } from '../src/engine/recorder.js';
 import { FORMATS, PARTS, SceneError, compile, drawFrame } from '../src/scene.js';
 import { check } from '../src/check.js';
 import { FONT, ROOT, html, load } from '../src/host/page.js';
-import { GpuLog, SHOWPIECES, moment } from './gpu_log.js';
+import { GpuLog, SHOWPIECES, approved, moment } from './gpu_log.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'beam-show-')); afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const file = (name, v) => { const p = join(dir, name); writeFileSync(p, typeof v === 'string' || v instanceof Uint8Array ? v : JSON.stringify(v)); return p; };
@@ -21,7 +21,7 @@ describe('the approved pictures', () => {
   // recorded when the port matched the approved look test stroke for stroke, then never re-recorded without a look
   const golden = JSON.parse(readFileSync(join(ROOT, 'test/golden_showpieces.json'), 'utf8'));
   for (const name of SHOWPIECES) test(name + ' draws the same strokes and solids', () => {
-    const l = example(name), R = recorder('episode', GpuLog);
+    const l = approved(name, example(name)), R = recorder('episode', GpuLog);
     for (const g of golden[name]) {
       const m = moment(R, l.scene, g.t, l.data, drawFrame); expect([g.t, m.n]).toEqual([g.t, g.n]); expect(m.calls.map(c => [c[0], c.length])).toEqual(g.calls.map(c => [c[0], c.length]));
       const off = [...m.sum.map((v, i) => [v, g.sum[i]]), ...m.calls.flatMap((c, i) => c.slice(1).map((v, j) => [v, g.calls[i][j + 1]]))].filter(([a, b]) => !near(a, b)); expect([g.t, off]).toEqual([g.t, []]);

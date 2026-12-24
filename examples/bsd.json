@@ -44,9 +44,9 @@
     },
     {
       "title": "RANK COUNTS THE DIRECTIONS",
-      "sub": "below, the L-function: more directions, a flatter landing",
+      "sub": "below, the L-function: rank 0 misses zero, the rest land flatter and flatter",
       "seconds": 14,
-      "source": "computed with PARI",
+      "source": "PARI data, bowls scaled",
       "rank": "0-3"
     },
     {

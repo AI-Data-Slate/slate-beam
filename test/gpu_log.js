@@ -23,4 +23,7 @@ export function moment(R, scene, t, data, draw) {
   draw(R, scene, t, { data }); const round = v => +v.toPrecision(9);
   return { t, n: R.passes.map(p => p.n), sum: R.passes.flatMap(p => p.sum.map(round)), calls: R.calls.map(([name, ...a]) => [name, ...a.flatMap(x => (x?.length === 37 ? [x.reduce((s, v) => s + v, 0)] : numbers(x))).map(round)]) };
 }
+// The rank picture was approved with these words. They were corrected later; the picture under them did not change.
+const WORDS = { rank: { sub: 'and how flat the L-function lands on zero', source: 'computed with PARI' } };
+export const approved = (name, l) => { Object.assign(l.scene.shots[0], WORDS[name]); return l; };
 export const MOMENTS = [.12, .3, .55, .8, .97], SHOWPIECES = ['descent', 'transformer', 'curve', 'rank', 'legendre', 'fourier'];

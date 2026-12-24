@@ -24,9 +24,9 @@
     },
     {
       "title": "RANK: HOW MANY DIRECTIONS THE POINTS RUN",
-      "sub": "and how flat the L-function lands on zero",
+      "sub": "rank 0 misses zero. Above it, the higher the rank, the flatter the landing",
       "seconds": 15,
-      "source": "computed with PARI",
+      "source": "PARI data, bowls scaled",
       "rank": "0-3"
     },
     {

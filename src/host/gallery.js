@@ -6,10 +6,10 @@ import { html, load } from './page.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export async function gallery(files, dir) {
-  mkdirSync(dir, { recursive: true }); const items = [], used = new Set();
+  mkdirSync(dir, { recursive: true }); const items = [], used = new Set(['index']); // index.html is the list itself
   for (const f of files) {
     const l = load(f), id = basename(f).replace(/\.json$/, '').replace(/[^\w-]+/g, '-'), parts = [...new Set(l.scene.shots.map(s => s.key))];
-    if (used.has(id)) throw new Error(`two scenes are called ${id}; rename one`); used.add(id);
+    if (used.has(id)) throw new Error(id === 'index' ? `${f}: a scene cannot be called index, which is the list itself; rename it` : `two scenes are called ${id}; rename one`); used.add(id);
     writeFileSync(join(dir, id + '.html'), await html(l, 'web')); items.push({ id, title: l.scene.shots.length > 1 ? `${id} (${l.scene.shots.length} shots)` : l.scene.shots[0].title || id, parts, seconds: l.scene.seconds });
   }
   const row = (x, i) => `<li><a href="${x.id}.html" target="view"${i ? '' : ' aria-current="true"'}><strong>${esc(x.title)}</strong><span>${esc(x.parts.join(', '))} · ${Math.round(x.seconds)} s</span></a></li>`;

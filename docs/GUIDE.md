@@ -10,14 +10,28 @@ A scene is a JSON file with one part in it. `beam new <part>` writes one that al
 | `sub` | One plain sentence under it |
 | `source` | Where the numbers come from. Needed for anything measured |
 | `illustrative` | `true` if the numbers are made up. The picture then says so |
-| `seconds` | Length. Leave it out and the part picks a sensible one |
+| `seconds` | Length, 1 to 180. Leave it out and the part picks a sensible one; `beam check` tells you which |
 | `voice`, `beats` | Timing to a voice track, below |
 | `short` | Other words for a Short: `{"sub": "..."}` or a `title`. For when "left" becomes "above" |
-| `notes` | For you. Never shown |
+| `notes` | For you. Never shown, and left out of exported pages |
+
+In any text, `^2^` raises and `_1_` lowers what is between the marks. A single `_` or `^`, as in `read_file`, is refused; write a space.
+
+A scene can read any file you can, so look through scene files from strangers before you use them.
+
+## Checking
+
+`beam check my-scene.json --for episode,short` looks for mistakes and layout problems without drawing. For one file it also prints the length and when each step starts and finishes:
+
+```
+  9.0 s long. Steps: Before 0.8-2.2, After 1.3-2.7
+```
+
+It checks what can be measured: size, overlap, edges, timing. It does not know whether the title is true or the picture is clear, so look at it as well.
 
 ## Timing to the voice
 
-Every part has named steps: each bar, each stop in a flow. `beats` says when a step happens, in seconds or by the words being spoken:
+Every part has named steps: each bar, each stop in a flow. `beats` says when a step **starts**, in seconds from the start of the scene or by the words being spoken. A step takes time to finish, so if the end is what matters, as when two lines meet, start it earlier. `beam check` prints both times.
 
 ```json
 {
@@ -30,7 +44,18 @@ Every part has named steps: each bar, each stop in a flow. `beats` says when a s
 }
 ```
 
-The voice file is a list of lines with `text`, `start_s` and `end_s`. `voice_start` is where this scene begins in that track. Steps you leave out keep their usual spacing. If a phrase is said twice, add `"line": 3`. A name that occurs twice, such as `agent` in a flow, is `agent`, then `agent#2`.
+The voice file sits beside the scene, or give a path from there. It is a list of lines, with times in seconds:
+
+```json
+[
+  { "text": "The new model costs more.", "start_s": 12.8, "end_s": 14.6 },
+  { "text": "In fact it is twice the bill.", "start_s": 15.0, "end_s": 17.2 }
+]
+```
+
+`voice_start` is where this scene begins in that track. A phrase must be inside one line. If it is said twice, add `"line": 3`, counting from 1.
+
+Steps you leave out move with the ones you set. Those after the last one you set keep their usual spacing. Those between two are spread between them. Those before the first are squeezed if there is no room. A name that occurs twice, such as `agent` in a flow, is `agent`, then `agent#2`.
 
 Timings are per line, so the moment inside a line is an estimate from the length of the text. Use seconds when it has to be exact.
 
@@ -40,7 +65,9 @@ Timings are per line, so the moment inside a line is an estimate from the length
 { "shots": [ { "title": "...", "bars": [] }, { "title": "...", "flow": "a > b" } ] }
 ```
 
-Each shot is a full scene and they play in order. A `voice` beside `shots` covers all of them.
+Each shot is a full scene and they play in order. A shot can also be the name of another scene file: `"shots": ["bill.json", "agent.json"]`.
+
+Beats in seconds count from the start of their own shot. For one voice over the whole clip, put `voice` and `voice_start` beside `shots`. A shot that is a file with its own `voice` keeps using that.
 
 ## Formats
 
@@ -52,7 +79,7 @@ Each shot is a full scene and they play in order. A `voice` beside `shots` cover
 | `still` | 3840x2160 | `--at 6.5` picks the moment |
 | `web` | One HTML file | Plays live, no network needed |
 
-`--size 1180x640` changes any format to an exact size, for example to fill a panel inside a set. Run the check with the same `--size` first.
+`--size 1180x640` changes any format to an exact size, for example to fill a panel inside a set. Run the check with the same `--size` first. The largest clip is 4096x2304.
 
 ## Sound
 
@@ -68,7 +95,7 @@ Clips are silent unless you ask. `--sound` adds a quiet track made from the scen
 
 Compare two to eight amounts. Values start at zero and cannot be negative.
 
-`"bars": [["Before", 41.5], ["After", 78.2, "hot"]]`. `"hot"` makes one amber. Options: `prefix`, `suffix`, `decimals` (1), `gap_after` (`[2]` leaves a space after the second bar), `orbit` (camera swing in degrees, 26).
+`"bars": [["Before", 41.5], ["After", 78.2, "hot"]]`. `"hot"` makes one amber. Options: `prefix`, `suffix`, `decimals` (1, or more when two bars would otherwise read the same), `gap_after` (`[2]` leaves a space after the second bar), `orbit` (camera swing in degrees, 26).
 
 ### line
 
@@ -82,7 +109,7 @@ One to four lines over time, steps or any other number.
 | `marks` | Up to four notes on the x axis: `[{"at": 700, "text": "it gets it"}]` |
 | `log_x`, `log_y` | `true` makes each step along the axis a multiplication, such as 1, 10, 100. Values must then be above zero. The axis name says "log scale" |
 
-Each line is named where it ends. A line that stops early is joined to its name by dots. The y axis starts at zero, unless the values are all far from zero; read the lowest number on it. Steps are the line names, then the mark texts, so a mark cannot come before the last line has started. With up to 14 points in a line each point shows as a dot. Keep it under 500; 30 is usually plenty.
+Each line is named where it ends. A line that stops early is joined to its name by dots. The y axis starts at zero when the lowest value is less than 40% of the highest, and just below the lowest value otherwise. The numbers on the axis show which. Steps are the line names, then the mark texts, so a mark cannot come before the last line has started. A line takes about three seconds to draw. If a mark says what the lines show, give it a beat after they finish. With up to 14 points in a line each point shows as a dot. Keep it under 500; 30 is usually plenty.
 
 ### scatter
 
@@ -118,7 +145,13 @@ Steps are `was`, `now` and `number`.
 
 Boxes and arrows with a pulse that follows the path. Up to nine boxes.
 
-`"flow": "you > agent > model > agent > answer"`. Options: `boxes` places them yourself as `[column, row]`, `hot` lists amber boxes, `orbit`.
+`"flow": "you > agent > model > agent > answer"`. Options: `hot` lists amber boxes, `orbit` is the camera swing in degrees, and `boxes` places them yourself as `[column, row]`, counted from 0:
+
+```json
+"boxes": { "you": [0, 0], "agent": [1, 0], "model": [2, 0], "answer": [1, 1] }
+```
+
+Each step is the pulse reaching that box. It sets off for the next one at once and gets there about three quarters of the way to the next step, so a long gap is a slow trip. Names of up to ten letters stay readable. Arrows carry no words, so say what a branch means in the `sub`. Amber means "look here"; if it stands for something, such as slow, say so.
 
 ### equation
 
@@ -197,17 +230,17 @@ The step counter, the two percentages and the model's answer to 17 + 42 change a
 
 ### transformer
 
-`"transformer": "edu-01"`. All 997,440 weights of the same model, one dot each, and one sum passing through. The arcs are its real attention, the skyline is its real neurons, and the bars at the end are how likely it finds each answer. Steps: `embed`, `layer 1`, `layer 2`, `answer`. Length 14 s.
+`"transformer": "edu-01"`. All 997,440 weights of the same model, one dot each, and one sum passing through. The arcs are how much attention each token really pays to the earlier ones; what it pays to itself is not drawn. The skyline is its real neurons, and the bars at the end show how likely it finds each answer. Steps: `embed`, `layer 1`, `layer 2`, `answer`. Length 14 s.
 
 The title goes at the top here, because the weights fill the floor.
 
 ### curve
 
-`"curve": "37.a1"`. One elliptic curve twice: flat, and as a torus. Dots are the first 25 multiples of one point, P. Amber shows P + 2P = 3P, a straight line on the flat curve and a turn on the torus. Steps: `curves`, `points`, `addition`. Length 14 s.
+`"curve": "37.a1"`. One elliptic curve twice: flat, and as a torus. Dots are the first 25 multiples of one point, P. Five of them lie too far out to fit on the flat picture and show only on the torus. Amber shows P + 2P = 3P, a straight line on the flat curve and a turn on the torus. Steps: `curves`, `points`, `addition`. Length 14 s.
 
 ### rank
 
-`"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1: the higher the rank, the flatter it lies. Amber marks the one that does not reach zero. Steps: `rank 0` to `rank 3`. Length 9 s.
+`"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1. At rank 0 it does not reach zero, and amber marks the gap. The others touch zero, and the higher the rank, the flatter they lie there. Each L-function is scaled by its own leading coefficient so the shapes can be compared; do not read true heights off them. Steps: `rank 0` to `rank 3`. Length 9 s.
 
 Take care with the words. The picture shows the two counts agree for these four curves. That they always agree is the Birch and Swinnerton-Dyer conjecture, which is open in general, so do not write that it is proved.
 

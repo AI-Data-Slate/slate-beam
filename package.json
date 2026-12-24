@@ -9,6 +9,6 @@
   "engines": { "bun": ">=1.3" },
   "scripts": {
     "test": "bun test",
-    "check": "bun bin/beam.js check examples/*.json && bun bin/beam.js check --for short examples/*.json"
+    "check": "bun bin/beam.js check --for episode,short examples/*.json"
   }
 }

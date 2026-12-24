@@ -19,7 +19,7 @@ function bowls(B, D, P) {
 
 export default {
   about: 'Four elliptic curves of rank 0 to 3, over their L-functions', measured: true, seconds: 9, options: [],
-  starter: { title: 'RANK: HOW MANY DIRECTIONS THE POINTS RUN', sub: 'and how flat the L-function lands on zero', source: 'computed with PARI', rank: '0-3' },
+  starter: { title: 'RANK: HOW MANY DIRECTIONS THE POINTS RUN', sub: 'rank 0 misses zero. Above it, the higher the rank, the flatter the landing', source: 'PARI data, bowls scaled', rank: '0-3' },
   validate(q, err) { if (q.rank !== '0-3') err('rank', 'must be "0-3", the only set of curves on file'); },
   load: (q, io) => ({ rank: io.asset('showpieces/rank.bin').toString('base64') }),
   steps: () => AT.map((at, r) => ({ name: 'rank ' + r, at, for: 2.5, stretch: true })),

@@ -16,7 +16,7 @@ export function check(scene, format, { font, data = {}, fps = 10, size } = {}) {
     if (t - shot.start > 2.5 && R.stat.seg + R.stat.dots === 0) empty++;
     const T = R.texts.filter(x => x.show > .6);
     for (const x of T) {
-      seen.add(x.str);
+      seen.add(x.str); if (!x.box.every(Number.isFinite)) note('nan', t, `${say(x.str)} has no position (not a number)`);
       for (const c of x.str) if (c !== '^' && c !== '_' && !font[c]) note('glyph' + c, t, `the lettering has no "${c}" (in ${say(x.str)})`);
       if (x.size < P.min - .5) note('small' + x.str, t, `${say(x.str)} is ${x.size.toFixed(0)} units tall; the smallest readable size here is ${P.min}`);
       const m = P.tall ? 24 : 48, [a, b, c, d] = x.box, edge = a < m || b < m || c > P.w - m || d > 1080 - m / 2, ui = P.tall && !F.clean && d > 925;
