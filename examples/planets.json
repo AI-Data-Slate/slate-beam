@@ -1,0 +1,19 @@
+{
+  "title": "FARTHER OUT, MUCH LONGER YEARS",
+  "sub": "eight planets on one straight line",
+  "source": "NASA Planetary Fact Sheet",
+  "x": "distance from the Sun (Earth = 1)",
+  "y": "length of a year (Earth years)",
+  "log_x": true,
+  "log_y": true,
+  "scatter": [
+    ["Mercury", 0.387, 0.241],
+    ["Venus", 0.723, 0.615],
+    ["Earth", 1, 1, "hot"],
+    ["Mars", 1.52, 1.88],
+    ["Jupiter", 5.2, 11.9],
+    ["Saturn", 9.57, 29.4],
+    ["Uranus", 19.17, 83.7],
+    ["Neptune", 30.18, 163.7]
+  ]
+}
