@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SceneError, compile, drawFrame, sized } from '../src/scene.js';
+import { FORMATS, SceneError, compile, drawFrame, sized } from '../src/scene.js';
 import { Recorder } from '../src/engine/recorder.js';
 import { check } from '../src/check.js';
 import { drawing, soundtrack, wav } from '../src/sound.js';
@@ -36,6 +36,14 @@ describe('sizes', () => {
   test('an exact size is planned and checked', () => { const s = compile(q); expect(plan(s, 'glass', { size: '1180x640' })).toMatchObject({ w: 1180, h: 640, clip: true, hold: true }); expect(plan(s, 'episode', {}).hold).toBe(false); for (const size of ['1180x640', '900x900', '640x1180']) expect([size, check(s, 'glass', { font: FONT, size, fps: 4 }).problems]).toEqual([size, []]); });
   test('odd, tiny and garbled sizes are refused', () => { for (const x of ['1181x640', '10x10', 'big', '1180x', '99999x99998']) expect(() => sized('glass', x)).toThrow(SceneError); });
   test('scaled clips always have even sides', () => { const p = plan(compile(q), 'glass', { size: '1182x642', scale: .5 }); expect([p.w % 2, p.h % 2]).toEqual([0, 0]); });
+});
+
+test('on a tall lettering card the small line sits centred right under the big words', () => {
+  const F = FORMATS.short; for (const words of [['ONE LINE'], ['WHICH BSD IS', 'WORTH $1 MILLION?'], ['WHAT THE HECK IS', 'OPENAI’S ARITHMETIC', 'TENSOR GEOMETRY?']]) {
+    const s = compile({ words, sub: 'BSD: Birch and Swinnerton-Dyer', seconds: 9 }), R = new Recorder(F.w, F.h); R.font = FONT;
+    for (const t of [2, 5, 8]) { drawFrame(R, s, t); const box = w => R.texts.filter(x => x.str === w).at(-1).box, low = box(words.at(-1)), sub = box(s.shots[0].sub);
+      expect(sub[1]).toBeGreaterThan(low[3]); expect(sub[1] - low[3]).toBeLessThan(45); expect(Math.abs((sub[0] + sub[2]) / 2 - R.pageW / 2)).toBeLessThan(2); expect(sub[0]).toBeGreaterThan(20); }
+  }
 });
 
 test('the gallery links to a page for every scene', async () => {

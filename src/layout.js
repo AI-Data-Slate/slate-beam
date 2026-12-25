@@ -35,8 +35,8 @@ const words = (P, q) => (P.tall && q.short ? { ...q, ...q.short } : q);
 export const wordsEnd = (B, P, q) => (P.clean ? 60 : stack(B, P, words(P, q)).end);
 
 // A part can ask for another spot on a wide picture: "top" when its floor is busy, "centre" for a name under a face.
-// `from` and `over` say when the words are written.
-export function caption(B, P, q, t, { place = 'left', from = .4, over = 1.3 } = {}) {
+// `from` and `over` say when the words are written. `under` is for a tall card of lettering: the height at which `sub` starts, centred.
+export function caption(B, P, q, t, { place = 'left', from = .4, over = 1.3, under } = {}) {
   if (P.clean) return;
   const { title, sub, source } = words(P, q), show = clamp((t - from) / over), later = place === 'centre' ? show : clamp(show * 1.4 - .3), late = clamp((t - 1.5) / 1.2); B.overlay();
   if (!P.tall) {
@@ -45,7 +45,8 @@ export function caption(B, P, q, t, { place = 'left', from = .4, over = 1.3 } = 
     if (sub) B.text(sub, mid ? { at: [x, y[1]], size: 34, align, e: .5, show: later } : { at: [x, y[1]], size: 34, track: .02, e: top ? .5 : .42, w: .85, show: later });
     if (source) B.text(source, { at: [P.w - 96, top ? 112 : 1012], size: 28, align: 'right', e: .34, show: late });
   } else {
-    for (const [l, y, size] of stack(B, P, { title, sub }).lines) B.text(l, size ? { at: [P.margin, y], size, track: .06, e: 1.15, w: 1.0, show } : { at: [P.margin, y], size: 24, track: .02, e: .5, show: later });
+    if (under && sub) wrap(B, sub, 26, .02, P.w - 2 * P.margin).forEach((l, i) => B.text(l, { at: [P.w / 2, under + i * 33], size: 26, track: .02, align: 'center', e: .75, show: later }));
+    for (const [l, y, size] of stack(B, P, { title, sub: under ? '' : sub }).lines) B.text(l, size ? { at: [P.margin, y], size, track: .06, e: 1.15, w: 1.0, show } : { at: [P.margin, y], size: 24, track: .02, e: .5, show: later });
     if (source) B.text(source, { at: [P.margin, 900], size: 20, e: .4, show: late });
   }
   B.flush();

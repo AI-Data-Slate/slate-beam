@@ -118,7 +118,7 @@ export function drawFrame(B, scene, t, { clean = false, hold = false, data = {},
   const T = clamp(t, 0, scene.seconds), i = Math.max(0, scene.shots.findLastIndex(s => T >= s.start - 1e-9)), q = scene.shots[i], u = T - q.start, P = page(B, clean);
   B.begin({ exposure: hold ? 1 : exposure(u, q.seconds) });
   PARTS[q.key].draw(u, B, q, P, data); B.flush();
-  caption(B, P, q, u, PARTS[q.key].words?.(q)); B.end(seed);
+  caption(B, P, q, u, PARTS[q.key].words?.(q, B, P)); B.end(seed);
   return q;
 }
 export { FORMATS, PARTS };

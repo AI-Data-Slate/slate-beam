@@ -218,7 +218,7 @@ Steps: `line 1`, `line 2` and so on.
 
 One to four big lines of lettering with depth, for an opening or a closing card.
 
-`"words": ["THE PATTERN", "A COMPUTER", "REVEALED"], "hot": [3]`. `hot` lists the amber lines, counted from 1. Up to 22 characters a line; shorter is bigger.
+`"words": ["THE PATTERN", "A COMPUTER", "REVEALED"], "hot": [3]`. `hot` lists the amber lines, counted from 1. Up to 22 characters a line; shorter is bigger. In a Short, `sub` is centred right under the lettering; use it to spell out what an abbreviation in the big words stands for.
 
 Steps: `line 1`, `line 2` and so on.
 
