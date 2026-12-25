@@ -11,7 +11,7 @@ const good = (id, p) => { const [N] = id.split('.'); return Number(N) % p !== 0;
 
 export default {
   about: 'The points counted on each clock, inside the narrow band Hasse proved', measured: true, seconds: 9, options: ['to', 'odd'],
-  starter: { title: 'THE COUNTS CANNOT WANDER OFF', sub: 'each stays within 2√p of p + 1', source: 'Hasse, 1930s. y² + y = x³ − x, every pair tried', hasse: '37.a1', odd: { p: 13, count: 30, name: 'the video tool: 30' } },
+  starter: { title: 'THE COUNTS CANNOT WANDER OFF', sub: 'each stays within 2√p of p + 1', source: 'Hasse, 1930s. every pair tried, plus one at infinity', hasse: '37.a1', odd: { p: 13, count: 30, name: 'the video tool: 30' } },
   validate(q, err) {
     if (!CURVES[q.hasse]) err('hasse', `must be one of ${Object.keys(CURVES).map(k => `"${k}"`).join(', ')}`);
     if (q.to != null && (!Number.isInteger(q.to) || q.to < 11 || q.to > 200)) err('to', 'must be a whole number from 11 to 200, the largest clock');

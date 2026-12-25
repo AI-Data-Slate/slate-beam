@@ -9,7 +9,7 @@ export const CURVES = {
   '389.a1': { rank: 2, lead: '0.75931650028842677023', period: '4.98042512171011015064', reg: '0.15246017794314375162', local: 1, torsion: 1 },
   '5077.a1': { rank: 3, lead: '1.73184990011930068979', period: '4.15168798308693304988', reg: '0.41714355875838396981', local: 1, torsion: 1 },
 };
-const PIECES = [['LOOPS', 'their size', c => c.period.slice(0, 8)], ['SPACING', 'of its points', c => c.reg.slice(0, 8)], ['AWKWARD PRIMES', 'a correction', c => '× ' + c.local], ['ROUND IN CIRCLES', 'points that repeat', c => `÷ ${c.torsion}^2^`], ['THE GHOST: SHA', 'assumed absent', () => '× 1']], NAME = ['loops', 'spacing', 'primes', 'circles', 'ghost'];
+const PIECES = [['LOOPS', 'their size', c => c.period.slice(0, 8)], ['SPACING', 'of its points', c => c.reg.slice(0, 8)], ['AWKWARD PRIMES', 'a correction', c => '× ' + c.local], ['ROUND IN CIRCLES', 'points that repeat', c => `÷ ${c.torsion}^2^`], ['THE GHOST: SHA', 'assumed: none', () => '× 1']], NAME = ['loops', 'spacing', 'primes', 'circles', 'ghost'];
 
 // small line drawings, one per piece, centred on x, y with half-width r
 const ICON = [

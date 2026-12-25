@@ -43,7 +43,7 @@ export default {
     });
     // words
     const f = P.tall ? 27 : 44, small = P.tall ? 24.5 : 36, lostNow = cur >= 0 ? K.lost[cur].length : 0, name = p === 2 ? 'ODD OR EVEN' : `REMAINDERS OF ${p}`;
-    if (block) { S.text(grow > .5 ? 'A THIRD SIDE' : '', 0, head * .5, f, { e: 1.2, show: clamp((t - at[0] - .8) / .6) }); S.text(block === 'grow' ? 'no purse?' : 'ONE PURSE', x1 + pw / 2, head * .5, f, { align: 'center', e: 1.3, ch: 1, show: clamp((t - at[1] - .5) / .6) }); if (block === 'back') S.text(P.tall ? 'all primes save ≤ size pays' : 'what all the primes save ≤ what the size pays', w / 2, h - small * .3, small, { align: 'center', e: 1, show: clamp((t - at[1] - 2) / .8) }); return; }
+    if (block) { S.text(grow > .5 ? 'A THIRD SIDE' : '', 0, head * .5, f, { e: 1.2, show: clamp((t - at[0] - .8) / .6) }); S.text(block === 'grow' ? 'no purse?' : 'ONE PURSE', x1 + pw / 2, head * .5, f, { align: 'center', e: 1.3, ch: 1, show: clamp((t - at[1] - .5) / .6) }); if (block === 'back') S.text(P.tall ? 'all primes take ≤ size pays' : 'what all the primes take ≤ what the size pays', w / 2, h - small * .3, small, { align: 'center', e: 1, show: clamp((t - at[1] - 2) / .8) }); return; }
     S.text(cur < 0 ? `${n} ROWS` : name, 0, head * .5, f, { e: 1.2, show: cur < 0 ? show : clamp(T / .5) }); S.text('PURSE', x1 + pw / 2, head * .5, f, { align: 'center', e: 1.2, show: late == null ? show : clamp((t - late) / .5) });
     if (cur >= 0) S.text(`${lostNow} row${lostNow > 1 ? 's' : ''} lost`, 0, h - small * .3, small, { e: 1.3, ch: 1, show: clamp((T - .8) / .5) });
   },

@@ -9,7 +9,7 @@ export const price = k => { const P = PT.slice(0, k).map(p => p.map(v => v / S))
 
 export default {
   about: 'The price of one shared bit: a distance for two points, half the way round for three', measured: true, seconds: 13, options: [],
-  starter: { title: 'WHAT DOES A SHARED BIT COST?', sub: 'pin each side of the block to a point, then measure', source: 'points one apart. OpenAI, December 11, 2026', share: [2, 3] },
+  starter: { title: 'WHAT DOES A SHARED BIT COST?', sub: 'pin each side of the block to a point, then measure', source: 'every distance is 1. OpenAI, December 11, 2026', share: [2, 3] },
   validate(q, err) { const L = list(q); if (!L.length || L.some(k => k !== 2 && k !== 3) || new Set(L).size !== L.length || (L.length === 2 && L[0] !== 2)) err('share', 'must be 2, 3 or [2, 3]: how many points share the bit'); },
   steps: q => { let at = .6; return list(q).flatMap(k => { const s = [{ name: `${k} points`, at, for: 1 }, { name: `${k} price`, at: at + (k === 2 ? 2 : 2.6), for: k === 2 ? 1.6 : 2.4 }]; at += 5; return s; }); },
   draw(t, B, q, P) {
@@ -26,7 +26,8 @@ export default {
     const want = price(k) * S, walk = clamp(M / (k === 2 ? .7 : 1.3)), drop = ease((M - (k === 2 ? .8 : 1.4)) / .9), N = 90, path = d => { let left = d; for (let i = 0; i < RUN.length - 1; i++) { const a = RUN[i], b = RUN[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left <= l + 1e-9) return [lerp(a[0], b[0], left / l), lerp(a[1], b[1], left / l)]; left -= l; } return RUN.at(-1); };
     if (M > 0) for (let i = 0; i < N; i++) { const a = want * i / N, b = want * (i + 1) / N; if (i / N > walk) break; const p = path(a), r = path(b), f = V3.mix([...p, .012], [X0 + a, Y0, .012], drop), g = V3.mix([...r, .012], [X0 + b, Y0, .012], drop), up = .30 * Math.sin(Math.PI * drop); B.seg(f[0], f[1], f[2] + up, g[0], g[1], g[2] + up, 2.4, 2.4, 2.6, 1); }
     if (M > 0 && walk < 1) B.dot([...path(want * walk), .02], 16, 3.4, 1); if (drop > .98) B.dot([X0 + want, Y0, .01], 12, 3.6, 1);
-    B.flush(); const tags = PT.slice(0, k).map(([x, y], i) => [B.project([x, y, .46]), grown(i)]), ticks = tick.map(v => [B.project([X0 + v * S, Y0 - .17, 0]), v]); B.overlay();
+    B.flush(); const tags = PT.slice(0, k).map(([x, y], i) => [B.project([x, y, .46]), grown(i)]), ticks = tick.map(v => [B.project([X0 + v * S, Y0 - .17, 0]), v]), far = edges.map(([a, b], i) => { const f = i === 0 ? .5 : i === 1 ? .70 : .30, m = [lerp(PT[a][0], PT[b][0], f), lerp(PT[a][1], PT[b][1], f)], o = i ? [m[0], m[1] - H / 3] : [0, -1], l = Math.hypot(...o); return [B.project([m[0] + o[0] / l * .30, m[1] + o[1] / l * .30, 0]), i === 0 && j ? 1 : clamp(e2 * edges.length - i)]; }); B.overlay();
+    far.forEach(([p, v]) => B.text('1', { at: [p[0], p[1] + (P.tall ? 9 : 14)], size: P.tall ? 24 : 38, align: 'center', e: .8, show: v }));
     const s = P.tall ? 26 : 42; tags.forEach(([p, v]) => B.text('bit ' + bit, { at: [p[0], p[1] - s * .8], size: s * .95, align: 'center', e: 1.25, w: 1.2, show: v }));
     ticks.forEach(([p, v]) => { const hit = drop > .98 && Math.abs(v - price(k)) < 1e-9; B.text(v % 1 ? (v < 1 ? '1/2' : '3/2') : String(v), { at: [p[0], p[1] + s * .95], size: hit ? s * 1.3 : s * .8, align: 'center', e: hit ? 1.7 : .6, w: hit ? 1.3 : 1, ch: hit ? 1 : 0, show: clamp((ru - v / 2.4) * 4) }); });
     const [a, b] = SAYS[k], x = P.w / 2, y = P.tall ? top + 44 : 128; B.text(a, { at: [x, y], size: P.tall ? 32 : 56, track: .06, align: 'center', e: 1.3, w: 1.2, show: clamp((T - .1) / .6) }); B.text(b, { at: [x, y + (P.tall ? 36 : 56)], size: P.tall ? 25 : 38, align: 'center', e: .8, show: clamp(M / .7) });
