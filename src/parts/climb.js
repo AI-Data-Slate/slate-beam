@@ -43,7 +43,7 @@ export default {
     for (const [c, l] of base) if (l) B.text(l, { at: [c[0], c[1] + s * .95], size: P.tall ? 20 : 28, align: 'center', e: .7, w: .95, show });
     B.text('primes used, up to', { at: [foot[0], foot[1] + s * 2.35], size: s, align: 'center', e: .8, w: .95, show });
     // what was done to the data, and what the amber lines are
-    const fine = P.tall ? 20 : 28; ['up: log. across: log of log. curves slid to one start', 'dashed: slopes of exactly 0, 1, 2 and 3'].forEach((l, i) => B.text(l, { at: [P.w / 2, P.body[3] - fine * (i ? .25 : 1.65)], size: fine, align: 'center', e: .55, w: .9, show: i ? clamp(line * 1.5) : show }));
+    const fine = P.tall ? 20 : 28; ['up: log. across: log of log. curves shifted up or down', 'dashed: slopes of exactly 0, 1, 2 and 3'].forEach((l, i) => B.text(l, { at: [P.w / 2, P.body[3] - fine * (i ? .25 : 1.65)], size: fine, align: 'center', e: .55, w: .9, show: i ? clamp(line * 1.5) : show }));
     for (const [c, r, slope, v] of tags) { const x = c[0] + (P.tall ? 14 : 26), up = r ? 0 : P.tall ? 20 : 30; B.text('RANK ' + r, { at: [x, c[1] - up + (P.tall ? 2 : 4)], size: P.tall ? 27 : 44, track: .05, e: 1.25, w: 1.1, show: v }); if (line > 0) B.text(`slope ${Math.abs(slope).toFixed(1)}`, { at: [x, c[1] - up + (P.tall ? 28 : 44)], size: P.tall ? 22 : 34, e: 1.25, w: 1, show: clamp(line * 2 - r * .25) }); }
   },
 };

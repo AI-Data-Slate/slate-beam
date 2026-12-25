@@ -2,7 +2,8 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SceneError, compile, sized } from '../src/scene.js';
+import { SceneError, compile, drawFrame, sized } from '../src/scene.js';
+import { Recorder } from '../src/engine/recorder.js';
 import { check } from '../src/check.js';
 import { drawing, soundtrack, wav } from '../src/sound.js';
 import { gallery } from '../src/host/gallery.js';
@@ -11,6 +12,12 @@ import { FONT, ROOT } from '../src/host/page.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'beam-extra-')); afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const q = { title: 'T', source: 's', seconds: 6, bars: [['a', 1], ['b', 2]], beats: { a: 1, b: 3 } }, db = v => 20 * Math.log10(v), rms = (x, a = 0, b = x.length) => Math.sqrt(x.subarray(a, b).reduce((s, v) => s + v * v, 0) / (b - a));
+
+test('a picture without its words keeps every other stroke', () => {
+  const s = compile(q), draw = mute => { const R = new Recorder(); R.font = FONT; R.mute = mute; drawFrame(R, s, 5); return R; }, a = draw(false), b = draw(true);
+  expect(a.texts.length).toBeGreaterThan(2); expect(b.texts).toEqual([]); expect(b.stat.seg).toBeGreaterThan(0); expect(b.stat.seg).toBeLessThan(a.stat.seg);
+  for (const align of [undefined, 'center', 'right']) { const o = { at: [0, 0], size: 40, track: .1, align }; expect(b.text('A^2^b', o)).toBeCloseTo(a.text('A^2^b', o), 6); } // whatever is laid out after a word stays where it was
+});
 
 describe('sound', () => {
   const s = compile(q), R = 16000, a = soundtrack(s, { font: FONT, rate: R });

@@ -48,7 +48,7 @@ export async function bundle() {
 // only the letters this scene and its files can write; numbers and signs are always kept because parts format their own
 export function subset(font, scene, data) {
   const text = JSON.stringify(scene); // parts may change the case of a word
-  const used = new Set(' 0123456789.,:;%$+-−=×÷/()<>#°…·?≤≥' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + text + text.toUpperCase() + text.toLowerCase() + (JSON.stringify(data ?? '').match(/[^\x00-\x7f]/g) || []).join('')); return Object.fromEntries(Object.entries(font).filter(([c]) => used.has(c)));
+  const used = new Set(' 0123456789.,:;%$+-−=≈×÷/()<>#°…·?≤≥' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + text + text.toUpperCase() + text.toLowerCase() + (JSON.stringify(data ?? '').match(/[^\x00-\x7f]/g) || []).join('')); return Object.fromEntries(Object.entries(font).filter(([c]) => used.has(c)));
 }
 
 export async function html({ scene, data }, format, { size, ...extra } = {}) {

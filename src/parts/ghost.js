@@ -3,7 +3,7 @@ import { TAU, clamp, ease } from '../engine/math.js';
 import { badNumber, sheet, wordsEnd } from '../layout.js';
 import { primesTo } from './hasse.js';
 
-const f = (x, y, z) => 3 * x ** 3 + 4 * y ** 3 + 5 * z ** 3, Z = -Math.cbrt(7 / 5);
+const f = (x, y, z) => 3 * x ** 3 + 4 * y ** 3 + 5 * z ** 3, Z = -Math.cbrt(7 / 5), cut = (v, n) => (Math.trunc(v * 10 ** n) / 10 ** n).toFixed(n); // cut, not rounded: an ellipsis promises the digits go on
 // one solution on the clock with p hours, not all three zero; with no zero in it if there is one
 export function solve(p) { let some = null; for (let x = 0; x < p; x++) for (let y = 0; y < p; y++) for (let z = 0; z < p; z++) if ((x || y || z) && f(x, y, z) % p === 0) { if (x && y && z) return [x, y, z]; some ||= [x, y, z]; } return some; }
 
@@ -23,7 +23,7 @@ export default {
       D.text(`${p} hours`, cx, cy + R + small * 1.35, small * .98, { align: 'center', e: .8, show: clamp((t - a + .5) / .5) });
     });
     const yes = (str, val, y, a, ch) => { const v = clamp((t - a) / .6), x0 = tall ? 0 : w * .30; D.text(str, x0 - (tall ? 0 : 30), y, small, { align: tall ? 'left' : 'right', e: .75, show: v }); D.text(val, tall ? 158 : x0, y, small * (tall ? 1 : 1.1), { e: 1.3, w: 1.15, ch, show: clamp((t - a - .3) / .8) }); };
-    yes('decimals:', `x = 1, y = 1, z = ${Z.toFixed(tall ? 4 : 6)}…`.replace('-', '−'), y2, td, 0); yes('fractions:', 'none', y2 + small * (tall ? 1.9 : 1.75), tf, 1);
+    yes('decimals:', `x = 1, y = 1, z = ${cut(Z, tall ? 4 : 6)}…`.replace('-', '−'), y2, td, 0); yes('fractions:', 'none', y2 + small * (tall ? 1.9 : 1.75), tf, 1);
     // the ghost itself, flickering where the answer should be
     const g = clamp((t - tf - .5) / .9) * (.72 + .28 * Math.sin(t * 2.3) * Math.sin(t * 3.7)); if (g > 0) {
       const gx = tall ? 420 : w * .60, gy = y2 + (tall ? 72 : 96) + 5 * Math.sin(t * 1.3), r = tall ? 56 : 84, p = []; for (let i = 0; i <= 28; i++) { const a = Math.PI * (1 - i / 28); p.push([gx + r * .56 * Math.cos(a), gy - r * .22 - r * .62 * Math.sin(a)]); } for (let i = 0; i <= 36; i++) { const u = i / 36; p.push([gx + r * .56 * (1 - 2 * u), gy + r * .72 + r * .12 * Math.sin(u * TAU * 2.5 + t * 2.4)]); } p.push(p[0]);

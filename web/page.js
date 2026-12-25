@@ -5,7 +5,7 @@ import { drawFrame } from '../src/scene.js';
 const q = new URLSearchParams(location.search), headless = q.has('headless'), box = document.getElementById('stage'), msg = document.getElementById('msg');
 let S = window.BEAM, B;
 const fail = text => { msg.textContent = text; msg.hidden = !text; };
-try { B = new Beam(document.getElementById('c'), +(q.get('w') || S.w || 1920), +(q.get('h') || S.h || 1080)); B.font = S.font; }
+try { B = new Beam(document.getElementById('c'), +(q.get('w') || S.w || 1920), +(q.get('h') || S.h || 1080)); B.font = S.font; B.mute = !!S.mute; }
 catch (e) { fail('This picture needs a browser with WebGL2 and a graphics card.\n' + e.message); throw e; }
 
 const draw = (t, hold) => drawFrame(B, S.scene, t, { clean: !!S.clean, hold, data: S.data });

@@ -33,6 +33,7 @@ export class Stage {
   noteText() {} // Recorder overrides this to log where words land
   text(str, o) { // o: at, size, right, up, e, w, align, track, show(0..1), ch
     const { at, size } = o, X = o.right || [1, 0, 0], Y = o.up || [0, -1, 0], tr = o.track || 0, e = o.e == null ? 1 : o.e, w = o.w || .85, ch = o.ch || 0, show = o.show == null ? 1 : o.show;
+    if (this.mute) return this.measure(str, size, tr) * (o.align === 'center' ? .5 : o.align === 'right' ? 0 : 1); // a picture without its words: nothing is written, everything else stays put
     this.noteText(str, o);
     let x = o.align === 'center' ? -this.measure(str, size, tr) / 2 : o.align === 'right' ? -this.measure(str, size, tr) : 0, mode = 0; const chars = [...str].filter(c => c !== '^' && c !== '_').length; let i = 0;
     for (const c of str) {

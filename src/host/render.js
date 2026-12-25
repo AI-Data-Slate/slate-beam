@@ -56,7 +56,7 @@ export async function render(loaded, format, opts) {
   if (J.clip && !Bun.which('ffmpeg')) throw new Error('ffmpeg was not found; it is needed to save a clip');
   const dir = mkdtempSync(join(tmpdir(), 'beam-job-')), settled = whenStopped(() => drop(dir)); let page;
   try {
-    const file = join(dir, 'page.html'); writeFileSync(file, await html(loaded, format, { size: opts.size })); mkdirSync(dirname(out), { recursive: true });
+    const file = join(dir, 'page.html'); writeFileSync(file, await html(loaded, format, { size: opts.size, mute: opts.mute })); mkdirSync(dirname(out), { recursive: true });
     rmSync(out, { force: true }); // an old picture must never pass for the new one
     page = await open(pathToFileURL(file).href + `?headless=1&w=${J.w}&h=${J.h}`);
     if (!J.clip) { await page.ev(`beam.frame(${J.at}, true); ${awake}`); writeFileSync(out, Buffer.from((await page.ev('beam.png()')).split(',')[1], 'base64')); return { ...J, out, seconds: (performance.now() - t0) / 1000 }; }

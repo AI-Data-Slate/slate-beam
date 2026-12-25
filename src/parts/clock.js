@@ -41,7 +41,7 @@ export default {
     for (const { p, i, N, c, show, side } of right) {
       const x = c[0] + (P.tall ? 14 : 30), y = c[1] + s * .32;
       if (!i && side < .5) { const m = P.w / 2, v = P.body[3] - (P.tall ? 22 : 14); B.text(`${N - 1} on the dial + 1 at infinity = ${N}`, { at: [m, v], size: P.tall ? 26 : 42, align: 'center', e: 1.1, w: 1.05, show: show * (side > 0 ? .5 : 1) }); if (show <= 0) B.text(`a clock with ${p} hours`, { at: [m, v], size: P.tall ? 26 : 42, align: 'center', e: .8, w: 1, show: clamp((t - at[0] + .6) / .8) }); }
-      else if (side >= .5 || i) { const v = i ? show : 1; if (div <= 0) B.text(`${p} hours: ${N}`, { at: [x, y], size: s, e: 1, w: 1, show: v }); else B.text(`${N} ÷ ${p} = ${(N / p).toFixed(2)}`, { at: [x, y], size: s, e: 1.15, w: 1, show: clamp(div * 1.6 - i * .1) }); }
+      else if (side >= .5 || i) { const v = i ? show : 1; if (div <= 0) B.text(`${p} hours: ${N}`, { at: [x, y], size: s, e: 1, w: 1, show: v }); else B.text(`${N} ÷ ${p} ${N * 100 % p ? '≈' : '='} ${(N / p).toFixed(2)}`, { at: [x, y], size: s, e: 1.15, w: 1, show: clamp(div * 1.6 - i * .1) }); }
     }
     // multiplied together: a sign between each pair of rows
     const by = clamp((t - last - 1.7) / .6); if (by > 0) for (let i = 1; i < right.length; i++) { const a = right[i - 1].c, b = right[i].c; B.text('×', { at: [(a[0] + b[0]) / 2 + (P.tall ? 14 : 30), (a[1] + b[1]) / 2 + s * .32], size: s, e: 1.3, w: 1.1, ch: 1, show: by }); }

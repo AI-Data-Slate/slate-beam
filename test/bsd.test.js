@@ -65,6 +65,14 @@ test('footprints: exact points, on the curve, and each lands on a place where th
   for (const p of [3, 5, 7, 11, 13]) for (const v of M) { const s = land(v, p); if (s) expect((s[1] * s[1] + s[1] - s[0] ** 3 + s[0]) % p === 0).toBe(true); } expect([on(5).size, on(7).size]).toEqual([8, 9]);
 });
 
+test('what is rounded or cut says so, and one argument alone says "at least"', () => {
+  const words = (q, f = 'episode') => { const s = compile({ source: 's', ...q }); return check(s, f, { font: FONT }).words.join(' '); };
+  const c = words({ clock: '37.a1', primes: [5, 7, 11] }); expect(c).toContain('8 ÷ 5 = 1.60'); expect(c).toContain('9 ÷ 7 ≈ 1.29'); expect(c).toContain('17 ÷ 11 ≈ 1.55');
+  expect(words({ ghost: [2, 3, 5, 7, 11, 13] })).toContain('−1.118688…'); expect(words({ ghost: [2, 3, 5, 7, 11, 13] }, 'short')).toContain('−1.1186…'); expect(words({ strong: '389.a1' })).toContain('4.98042…');
+  const a = words({ squeeze: 2, side: 'points' }), b = words({ squeeze: 2, side: 'landing' }), both = words({ squeeze: 2 });
+  expect(a).toContain('FLATNESS: AT LEAST 2'); expect(a).toContain('DIRECTIONS: 2'); expect(b).toContain('DIRECTIONS: AT LEAST 2'); expect(b).toContain('FLATNESS: 2'); expect(b).not.toContain('FLATNESS: AT'); expect(both).toContain('DIRECTIONS: 2'); expect(both).toContain('FLATNESS: 2');
+});
+
 test('ghost: a real answer on every clock and in decimals', () => {
   for (const p of primesTo(31)) { const [x, y, z] = solve(p); expect((3 * x ** 3 + 4 * y ** 3 + 5 * z ** 3) % p).toBe(0); expect(x + y + z).toBeGreaterThan(0); } expect(Math.abs(3 + 4 + 5 * (-Math.cbrt(1.4)) ** 3)).toBeLessThan(1e-12);
   // no small whole-number answer either (Selmer proved there is none at all)

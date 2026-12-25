@@ -81,6 +81,10 @@ Beats in seconds count from the start of their own shot. For one voice over the 
 
 `--size 1180x640` changes any format to an exact size, for example to fill a panel inside a set. Run the check with the same `--size` first. The largest clip is 4096x2304.
 
+`beam check my-scene.json --words` lists every word and number the scene puts on screen, for whoever checks the facts.
+
+`--no-words` leaves out all lettering and keeps the rest exactly where it was. Use it for thumbnail or poster art, where the headline is set by something else.
+
 ## Sound
 
 Clips are silent unless you ask. `--sound` adds a quiet track made from the scene: a low hum, a pen that is heard while the beam draws, and a soft note as each step lands. `beam sound my-scene.json` saves only the track. Leave it off under a voice that already has a music bed.
