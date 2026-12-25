@@ -210,6 +210,22 @@ Commands typed out letter by letter, and what came back. Up to twelve lines.
 
 Steps: `line 1`, `line 2` and so on.
 
+### words
+
+One to four big lines of lettering with depth, for an opening or a closing card.
+
+`"words": ["THE PATTERN", "A COMPUTER", "REVEALED"], "hot": [3]`. `hot` lists the amber lines, counted from 1. Up to 22 characters a line; shorter is bigger.
+
+Steps: `line 1`, `line 2` and so on.
+
+### tape
+
+Punched paper tape running through space, with your numbers on it in binary.
+
+`"tape": [5, 7, 8, 9, 17]`. One to sixty whole numbers from 0 to 1023. Each takes two rows of five holes, high half first, then a blank row. The tape is a picture of the idea, not of any real machine's code, so say in `source` what the numbers are.
+
+Steps: `tape`.
+
 ### svg
 
 A line drawing you already have, redrawn by the beam.
@@ -251,6 +267,26 @@ The title goes at the top here, because the weights fill the floor.
 `"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1. At rank 0 it does not reach zero, and amber marks the gap. The others touch zero, and the higher the rank, the flatter they lie there. Each L-function is scaled by its own leading coefficient so the shapes can be compared; do not read true heights off them. Steps: `rank 0` to `rank 3`. Length 9 s.
 
 Take care with the words. The picture shows the two counts agree for these four curves. That they always agree is the Birch and Swinnerton-Dyer conjecture, which is open in general, so do not write that it is proved.
+
+### chord
+
+`"chord": "37.a1"`. How two points with fraction coordinates make a third: a line through both meets the curve again, and that point flipped over is a new one to use. Two rounds with their exact fractions, then the first 40 multiples of one point. Steps: `curve`, `line` (the two points light up 0.9 s before it), `third`, `flip`, `again`, `more`. Length 14 s.
+
+### directions
+
+`"directions": "0-3"`. Rank as something you can see: four points and no more, then a line of points, a sheet and a volume. Amber arrows are the independent directions. The spacing and angles are each curve's own, from its height pairing. Steps: `rank 0` to `rank 3`. Length 13 s.
+
+### clock
+
+`"clock": "37.a1", "primes": [5, 7, 11, 13, 17, 19]`. The solutions of the curve counted on a dial with p hours: the hour is x, the ring is y, and the amber dot is the one point at infinity. One dial per prime, stacked into a tower, then each count divided by its prime. The counts are worked out as it draws. `clock` can also be `32.a3`. Up to seven primes, from 2 to 31, without the ones where the curve breaks. Steps: each prime, then `divide`. Length 14 s or more.
+
+### climb
+
+`"climb": "0-3"`. What Birch and Swinnerton-Dyer's computer revealed: those ratios multiplied together, prime after prime, for four curves of rank 0 to 3. Up is the log of the product, across is the log of the log of the prime, and on those axes the slope is roughly the rank. Each green label is a slope fitted to the data; the amber lines have slopes of exactly 0, 1, 2 and 3. The curves are slid up or down to one start, which changes no slope, and the picture says so. Steps: `rank 0` to `rank 3`, `slopes`. Length 15 s.
+
+These are four examples. That it always works is the conjecture.
+
+`examples/discovery.json` plays these with `words` and `tape` as one story.
 
 ### portrait
 

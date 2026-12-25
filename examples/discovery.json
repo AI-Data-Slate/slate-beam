@@ -1,0 +1,77 @@
+{
+  "shots": [
+    {
+      "words": [
+        "THE PATTERN",
+        "A COMPUTER",
+        "REVEALED"
+      ],
+      "hot": [
+        3
+      ]
+    },
+    {
+      "title": "POINTS MAKE POINTS",
+      "sub": "join two, flip the third, repeat",
+      "source": "curve 37.a1, exact arithmetic",
+      "chord": "37.a1"
+    },
+    {
+      "title": "RANK COUNTS THE DIRECTIONS",
+      "sub": "the ways the points run on forever",
+      "source": "four curves, computed with PARI",
+      "directions": "0-3"
+    },
+    {
+      "title": "BIRCH AND SWINNERTON-DYER",
+      "sub": "Cambridge, early 1960s, on the EDSAC 2",
+      "source": "tape: our counts for 37.a1, in binary",
+      "tape": [
+        5,
+        7,
+        8,
+        9,
+        17,
+        16,
+        18,
+        20,
+        22,
+        24,
+        36,
+        51,
+        42,
+        57,
+        53,
+        52,
+        70,
+        60,
+        63,
+        75,
+        76,
+        99,
+        86,
+        94
+      ]
+    },
+    {
+      "title": "COUNT ON A CLOCK",
+      "sub": "same curve, keeping only remainders",
+      "source": "curve 37.a1, every pair tried, plus one at infinity",
+      "clock": "37.a1",
+      "primes": [
+        5,
+        7,
+        11,
+        13,
+        17,
+        19
+      ]
+    },
+    {
+      "title": "THE SLOPE IS ROUGHLY THE RANK",
+      "sub": "each count ÷ its prime, all multiplied together",
+      "source": "four example curves, PARI, primes to 200,000",
+      "climb": "0-3"
+    }
+  ]
+}

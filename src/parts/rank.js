@@ -5,7 +5,7 @@ import { frame, wordsEnd } from '../layout.js';
 
 const EQ = ['y^2^ = x^3^ − x', 'y^2^ + y = x^3^ − x', 'y^2^ + y = x^3^ + x^2^ − 2x', 'y^2^ + y = x^3^ − 7x + 6'], Z0 = -1.34, RD = .90, AT = [0, 1, 2, 3].map(r => r * 1.125);
 // four in a row, or two by two in a Short
-const spotOf = (P, r) => (P.tall ? [(r % 2 - .5) * 3.3, r < 2 ? 2.05 : -2.05] : [(r - 1.5) * 2.16, 0]);
+const spotOf = (P, r) => (P.tall ? [(r % 2 - .5) * 3.3, r < 2 ? 2.28 : -2.28] : [(r - 1.5) * 2.16, 0]);
 
 // |L| near s = 1 as a bowl: how flat it lies at the centre is the order of vanishing
 function bowls(B, D, P) {
@@ -25,7 +25,7 @@ export default {
   steps: () => AT.map((at, r) => ({ name: 'rank ' + r, at, for: 2.5, stretch: true })),
   draw(t, B, q, P, data) {
     const D = B.once('rank', data.rank, unpack), Q = B.once('bowls' + (P.tall ? ' stacked' : ''), data.rank, () => bowls(B, D, P)), top = P.tall ? wordsEnd(B, P, q) + 14 : 190;
-    const X1 = P.tall ? 2.55 : 4.14, Z1 = P.tall ? 2.05 : 0;
+    const X1 = P.tall ? 2.55 : 4.14, Z1 = P.tall ? 2.28 : 0;
     frame(B, { ...P, body: [P.body[0], top, P.body[2], P.body[3]] }, { at: [0, 0, .02], az: -1.5708 + .16 * Math.sin(t * .22), el: .30, dist: 10.4, fov: 28, aperture: .0016, fog: .12, fogStart: 10, sweep: [-1.7308, -1.4108], bounds: [[-X1, -.9, Z0 - Z1], [X1, .9, 1.88 + Z1 + (P.tall ? .82 : 0)]] });
     const grown = Q.map((_, r) => ease(clamp((t - (q.at[r] - AT[r])) / 6) * 2.4 - r * .45));
     for (const q of Q) { B.occlude(q.mesh); B.fill(q.mesh, { rim: .05 * grown[q.r], power: 2.2, flat: .0012 }); }
@@ -42,7 +42,9 @@ export default {
       const u = (n === 1 ? .27 : n === 2 ? .27 : .33) / Math.sqrt(G[0][0]), lim = n === 3 ? .70 : .86, rg = 6, rot = v => { const c = Math.cos(n === 1 ? 0 : spin), s = Math.sin(n === 1 ? 0 : spin); return [O[0] + v[0] * c - v[1] * s, O[1] + v[0] * s + v[1] * c, O[2] + v[2]]; }, pt = c => { const v = [0, 0, 0]; c.forEach((m, i) => { for (let j = 0; j < 3; j++) v[j] += m * L[i][j] * u; }); return v; };
       for (let a = -rg; a <= rg; a++) for (let b = n > 1 ? -rg : 0; b <= (n > 1 ? rg : 0); b++) for (let c = n > 2 ? -rg : 0; c <= (n > 2 ? rg : 0); c++) { const v = pt([a, b, c]), l = V3.len(v); if (l > lim) continue; const g = f * clamp(1.2 - l / lim, .12, 1), o0 = !a && !b && !c; B.dot(rot(v), (o0 ? 8 : 3.4) * g, o0 ? 3 : 2.1); for (const e of [[1, 0, 0], [0, 1, 0], [0, 0, 1]].slice(0, n)) { const w = pt([a + e[0], b + e[1], c + e[2]]); if (V3.len(w) <= lim) B.seg(...rot(v), ...rot(w), .34 * g, .34 * g, .75); } } }
     B.flush();
+    const zero = P.tall ? B.project([Q[0].x, 0, Z0 + Q[0].up]) : null; // the dotted floor, named once
     const tags = Q.map(q => [B.project([q.x, 0, 1.0 + q.up]), B.project([q.x, 0, 1.94 + q.up]), q.r]), es = P.tall ? 20 : P.clean ? 28 : 34; B.overlay();
+    if (zero) B.text('zero', { at: [zero[0] + 12, zero[1] + 7], size: 20, e: .8, ch: 1, show: clamp(grown[0] * 1.3) });
     for (const [a, b, r] of tags) { const show = clamp(grown[r] * 1.3), y = P.tall ? [b[1] - 34, b[1] - 8] : [112, 164]; B.text('RANK ' + r, { at: [a[0], y[0]], size: P.tall ? 26 : 52, track: .08, align: 'center', e: 1.25, w: 1.1, show }); B.text(EQ[r], { at: [a[0], y[1]], size: es, align: 'center', e: .55, show }); }
   },
 };

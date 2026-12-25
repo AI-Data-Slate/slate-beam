@@ -54,6 +54,7 @@ export async function render(loaded, format, opts) {
   const dir = mkdtempSync(join(tmpdir(), 'beam-job-')), settled = whenStopped(() => drop(dir)); let page;
   try {
     const file = join(dir, 'page.html'); writeFileSync(file, await html(loaded, format, { size: opts.size })); mkdirSync(dirname(out), { recursive: true });
+    rmSync(out, { force: true }); // an old picture must never pass for the new one
     page = await open(pathToFileURL(file).href + `?headless=1&w=${J.w}&h=${J.h}`);
     if (!J.clip) { await page.ev(`beam.frame(${J.at}, true); ${awake}`); writeFileSync(out, Buffer.from((await page.ev('beam.png()')).split(',')[1], 'base64')); return { ...J, out, seconds: (performance.now() - t0) / 1000 }; }
     // encode on the GPU inside Chrome and post the stream here; handing frames over as PNG is 20 times slower
@@ -63,8 +64,11 @@ export async function render(loaded, format, opts) {
         const base = { codec: '${J.codec}', width: ${J.w}, height: ${J.h}, framerate: fps, bitrate: ${J.mbps}e6, avc: { format: 'annexb' }, latencyMode: 'quality' }; let c = { ...base, hardwareAcceleration: 'prefer-hardware' }; if (!(await VideoEncoder.isConfigSupported(c)).supported) c = base; if (!(await VideoEncoder.isConfigSupported(c)).supported) throw new Error('this Chrome cannot encode H.264'); enc.configure(c);
         for (let i = 0; i < n; i++) { beam.frame(i / fps, ${J.hold}); const f = new VideoFrame(beam.B.canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(f, { keyFrame: i % fps === 0 }); f.close(); while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 1)); if (err) throw err; }
         await enc.flush(); if (err) throw err; ${awake}; await fetch('http://127.0.0.1:${srv.port}/${key}', { method: 'POST', mode: 'no-cors', body: new Blob(parts) }); })()`);
-      const raw = join(dir, 'clip.h264'); writeFileSync(raw, await Promise.race([body, Bun.sleep(60000).then(() => { throw new Error('Chrome never handed over the finished clip'); })])); let snd; if (opts.sound) { snd = join(dir, 'sound.wav'); writeFileSync(snd, wav(soundtrack(loaded.scene, { font: FONT, data: loaded.data }))); } await run('ffmpeg', muxArgs(raw, J.fps, out, snd));
+      const raw = join(dir, 'clip.h264'); let late; const never = new Promise((_, no) => { late = setTimeout(() => no(new Error('Chrome never handed over the finished clip')), 60000); });
+      try { writeFileSync(raw, await Promise.race([body, never])); } finally { clearTimeout(late); } // a timer left running keeps the whole command waiting
+      let snd; if (opts.sound) { snd = join(dir, 'sound.wav'); writeFileSync(snd, wav(soundtrack(loaded.scene, { font: FONT, data: loaded.data }))); } await run('ffmpeg', muxArgs(raw, J.fps, out, snd));
     } finally { srv.stop(true); }
+    if (!existsSync(out)) throw new Error(`nothing was saved at ${out}`);
     return { ...J, out, seconds: (performance.now() - t0) / 1000 };
   } finally { await page?.close(); settled(); drop(dir); }
 }

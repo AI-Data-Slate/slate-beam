@@ -85,6 +85,13 @@ size["rank"] = beamfile.write(a.out / "rank.bin", {
     "kind": "rank", "labels": four, "rings": disc["nr"], "around": disc["na"], "order": [c[k]["disc"]["order_fit"] for k in four], "heights": [c[k].get("height_matrix", []) for k in four],
 }, {"size": ("i4", whole([c[k]["disc"]["abs"] for k in four], 1e6).ravel())})
 
+# ---- the running products Birch and Swinnerton-Dyer watched: points on the curve mod p, over p, multiplied over good primes
+prod = [c[k]["product"] for k in four]
+size["climb"] = beamfile.write(a.out / "climb.bin", {"kind": "climb", "labels": four, "count": [len(v) for v in prod]}, {
+    "primes": ("i4", [p for v in prod for p, _ in v]),
+    "product": ("f4", [x for v in prod for _, x in v]),
+})
+
 # ---- portraits
 faces = get("portrait.json")
 for name, key, credit in (("legendre", "legendre", "after Julien-Leopold Boilly, 1820"), ("fourier", "fourier_engraving", "engraving after Julien-Leopold Boilly")):

@@ -4,7 +4,7 @@ import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
 import { FORMATS, PARTS, SceneError, sized } from '../src/scene.js';
 import { check } from '../src/check.js';
-import { FONT, html, load } from '../src/host/page.js';
+import { FONT, subset, html, load } from '../src/host/page.js';
 import { preview } from '../src/host/preview.js';
 import { plan, render } from '../src/host/render.js';
 import { gallery } from '../src/host/gallery.js';
@@ -41,12 +41,12 @@ try {
     writeFileSync(file, JSON.stringify(PARTS[k].starter, null, 2) + '\n'); console.log(`wrote ${file}\nnext: beam preview ${file}`);
   } else if (cmd === 'check') {
     need(true); const F = formats('episode'); F.forEach(f => sized(f, o.size)); let bad = 0;
-    for (const file of rest) try { const l = load(file); for (const f of F) { bad += report(file, check(l.scene, f, { font: FONT, data: l.data, size: o.size })); for (const s of unsaid(l.scene, f)) console.log(s); } if (rest.length === 1) console.log(times(l.scene)); } catch (e) { if (!(e instanceof SceneError)) throw e; bad++; console.log(`${file}: cannot be drawn`); for (const p of e.problems) console.log('  - ' + p); }
+    for (const file of rest) try { const l = load(file); for (const f of F) { bad += report(file, check(l.scene, f, { font: subset(FONT, l.scene, l.data), data: l.data, size: o.size })); for (const s of unsaid(l.scene, f)) console.log(s); } if (rest.length === 1) console.log(times(l.scene)); } catch (e) { if (!(e instanceof SceneError)) throw e; bad++; console.log(`${file}: cannot be drawn`); for (const p of e.problems) console.log('  - ' + p); }
     process.exitCode = bad ? 1 : 0;
   } else if (cmd === 'preview') {
     const p = preview(need(), { format: format('episode'), size: sized(format('episode'), o.size) && o.size, port: num('port', 0, 65535) ?? 4173 }), s = p.state(); console.log(`${p.url}\nopen that in your browser; press Ctrl-C to stop`); if (s.error || s.warn) console.log(s.error || s.warn);
   } else if (cmd === 'render') {
-    const file = need(), f = format('episode'), at = num('at', 0, 1e4), scale = num('scale', .1, 4), size = o.size, l = load(file), n = report(file, check(l.scene, f, { font: FONT, data: l.data, size }));
+    const file = need(), f = format('episode'), at = num('at', 0, 1e4), scale = num('scale', .1, 4), size = o.size, l = load(file), n = report(file, check(l.scene, f, { font: subset(FONT, l.scene, l.data), data: l.data, size }));
     if (o.sound && !FORMATS[f].fps) die(`--sound needs a clip, and "${f}" is not one`, 2);
     if (n && !o.force) die('not rendered. Fix the problems above, or add --force', 1);
     const out = o.out || basename(file).replace(/\.json$/, '') + `.${f}.${f === 'web' ? 'html' : FORMATS[f].fps ? 'mp4' : 'png'}`;
