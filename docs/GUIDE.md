@@ -326,7 +326,7 @@ These are four examples. That it always works is the conjecture.
 
 ### budget
 
-`"budget": {"rows": [[8,8,2,4,9], ...], "primes": [2,3,5,13]}`. A square grid of whole numbers keeps only remainders at one prime after another. Rows that can be built from the others go out, and each one is paid for from a single purse. The purse is as tall as the log of Hadamard's bound, and a row lost at p costs log p. `"purse": "last"` keeps the purse away until all rows are lost, then pays for them at once (step `purse`). `"block": "grow"` gives the grid a third side and takes the purse away, `"block": "back"` returns it. Those two are schematic. Steps: `prime 2`..., or `third side` and `purse gone` / `purse back`. Length 14 s.
+`"budget": {"rows": [[8,8,2,4,9], ...], "primes": [2,3,5,13]}`. A square grid of whole numbers keeps only remainders at one prime after another. Rows that can be built from the others go out, and each one is paid for from a single purse. The purse is as tall as the log of Hadamard's bound, and a row lost at p costs log p. `"purse": "last"` keeps the purse away until all rows are lost, then pays for them at once (step `purse`). `"block": "grow"` gives the grid a third side and takes the purse away, `"block": "back"` returns it. Those two are schematic. For a grid the law holds every time; for a block it holds for what each prime takes on average, and the line under the picture says so. Steps: `prime 2`..., or `third side` and `purse gone` / `purse back`. Length 14 s.
 
 ### share
 
