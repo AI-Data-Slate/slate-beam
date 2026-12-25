@@ -83,6 +83,8 @@ Beats in seconds count from the start of their own shot. For one voice over the 
 
 `beam check my-scene.json --words` lists every word and number the scene puts on screen, for whoever checks the facts.
 
+`beam check` also prints a `hurry` line for text that is still there when its picture goes but had no time to be read: about half a second plus a quarter second a word. It does not stop a render. Start that step earlier, let the picture stay longer, or use fewer words. This happens most when a step hangs on the last word of a spoken line.
+
 `--no-words` leaves out all lettering and keeps the rest exactly where it was. Use it for thumbnail or poster art, where the headline is set by something else.
 
 ## Sound

@@ -110,7 +110,7 @@ export function compile(q, voices = {}) {
   return { shots: [{ ...c, start: 0 }], seconds: c.seconds };
 }
 
-const FADE_IN = .3, FADE_OUT = .45;
+export const FADE_IN = .3, FADE_OUT = .45;
 export const exposure = (t, seconds) => Math.min(1, Math.max(0, t) / FADE_IN) * (seconds - t < FADE_OUT ? Math.exp(-(FADE_OUT - Math.max(0, seconds - t)) * 9) : 1);
 
 // draw one moment. No state is carried between frames, so any frame can be drawn alone

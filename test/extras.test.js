@@ -46,6 +46,14 @@ test('on a tall lettering card the small line sits centred right under the big w
   }
 });
 
+test('text that is still there when its picture goes must have had time to be read', () => {
+  const late = (q, f = 'episode') => check(compile(q), f, { font: FONT }).hurried.join(' ');
+  expect(late({ words: ['TWO EGGS'], sub: 'which triangles exist', seconds: 3 })).toBe('');
+  expect(late({ words: ['TWO EGGS'], sub: 'counting dots settles a thousand-year-old question, if the proof stands', seconds: 3 })).toMatch(/counting dots.* has 1\.\d s .* needs 3\.0/);
+  expect(late({ clock: '37.a1', primes: [5, 7], source: 'a long line of small print that nobody has the time to read', seconds: 12 })).toBe('');
+  expect(late({ share: [2, 3], source: 's' })).not.toContain('bit'); // it flips between 1 and 0: a counter, in three places at once
+});
+
 test('the gallery links to a page for every scene', async () => {
   const files = ['cost', 'agent'].map(n => join(ROOT, 'examples', n + '.json')), made = await gallery(files, dir), index = readFileSync(join(dir, 'index.html'), 'utf8');
   expect(made.map(m => m.id)).toEqual(['cost', 'agent']); for (const m of made) { expect(readdirSync(dir)).toContain(m.id + '.html'); expect(index).toContain(`href="${m.id}.html"`); } expect(gallery([files[0], files[0]], dir)).rejects.toThrow('rename one');

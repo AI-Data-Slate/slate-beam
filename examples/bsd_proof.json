@@ -8,11 +8,11 @@
         5,
         1
       ],
-      "seconds": 7
+      "seconds": 8
     },
     {
       "title": "A TRIANGLE BECOMES A POINT",
-      "sub": "and any such point becomes a triangle again",
+      "sub": "and back, for fraction points with y ≠ 0",
       "source": "exact fractions",
       "trade": 5
     },

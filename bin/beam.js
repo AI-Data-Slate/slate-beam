@@ -30,7 +30,7 @@ const format = d => { const l = formats(d); if (l.length > 1) die(`"beam ${cmd}"
 const need = many => { if (!rest[0]) die(`which file? For example: beam ${cmd} my-scene.json`, 2); if (!many && rest.length > 1) die(`"beam ${cmd}" takes one file at a time`, 2); return rest[0]; };
 const times = scene => scene.shots.map((s, i) => `  ${scene.shots.length > 1 ? `shot ${i + 1}, ${s.start.toFixed(1)} to ${(s.start + s.seconds).toFixed(1)} s. Steps, counted from the start of the shot` : `${s.seconds.toFixed(1)} s long. Steps`}: ${s.steps.map((n, k) => `${n.replace(/[\^_]/g, '')} ${s.at[k].toFixed(1)}-${s.ends[k].toFixed(1)}`).join(', ')}`).join('\n');
 const unsaid = (scene, f) => (FORMATS[f].clean ? [...new Set(scene.shots.map(s => s.source).filter(Boolean))].map(s => `  this format has no source line, so show this elsewhere: ${s}`) : []);
-const report = (file, r) => { console.log(`${file} (${r.format}): ${r.problems.length ? r.problems.length + ' to fix' : 'ok'}`); for (const p of r.problems) console.log('  - ' + p); return r.problems.length; };
+const report = (file, r) => { console.log(`${file} (${r.format}): ${r.problems.length ? r.problems.length + ' to fix' : 'ok'}`); for (const p of r.problems) console.log('  - ' + p); for (const h of r.hurried) console.log('  hurry: ' + h); return r.problems.length; };
 
 try {
   if (o.help || !cmd || cmd === 'help') console.log(HELP);

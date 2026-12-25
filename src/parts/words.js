@@ -13,7 +13,7 @@ export default {
     if (q.hot != null && (!Array.isArray(q.hot) || q.hot.some(n => !Number.isInteger(n) || n < 1 || n > q.words.length))) err('hot', 'must list line numbers, counted from 1');
   },
   // in a Short the small line belongs right under the lettering, and moves with it
-  words: (q, B, P) => (P.tall ? { under: B.project([0, 0, .12])[1] + 30 } : {}),
+  words: (q, B, P) => ({ from: .3, over: .9, under: P.tall && B.project([0, 0, .12])[1] + 30 }),
   steps: q => q.words.map((_, i) => ({ name: 'line ' + (i + 1), at: .15 + i * .28, for: .7 })),
   draw(t, B, q, P) {
     const wide = Math.max(...q.words.map(w => B.measure(w, SIZE, .06))), S = sheet(B, P, t, q.seconds, { w: wide + 40, h: q.words.length * GAP, depth: .5, sway: .22 });
