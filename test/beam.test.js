@@ -79,7 +79,7 @@ describe('pages and clips', () => {
   test('the web page has every letter the scene can write', async () => { const l = load(join(ROOT, 'examples/cost.json')), h = await html(l, 'web'), st = JSON.parse(h.match(/window\.BEAM = (.*);<\/script>/)[1]); for (const w of check(l.scene, 'web', { font: FONT }).words) for (const c of w) expect(st.font[c]).toBeDefined(); });
   test('render plans', () => {
     const s = compile(flow); expect(plan(s, 'episode', {})).toMatchObject({ w: 1920, h: 1080, frames: s.seconds * 30, codec: 'avc1.640033' }); expect(plan(s, 'episode', { scale: 2 })).toMatchObject({ w: 3840, codec: 'avc1.640034' }); expect(plan(s, 'still', { at: 99 }).at).toBe(s.seconds);
-    expect(muxArgs('a', 30, 'b')).toContain('setts=ts=N/(30*TB)'); expect(chromeArgs('p', 'darwin')).toContain('--use-angle=metal'); expect(chromeArgs('p', 'win32', false)).toContain('--use-angle=vulkan'); expect(chromeArgs('p', 'win32', true)).not.toContain('--use-angle=vulkan');
+    expect(muxArgs('a', 30, 'b')).toContain('setts=ts=N/(30*TB)'); expect(muxArgs('a', 30, 'b')).toContain('copy'); expect(muxArgs('a', 30, 'b', null, true).join(' ')).toContain('out_range=tv'); expect(chromeArgs('p', 'darwin')).toContain('--use-angle=metal'); expect(chromeArgs('p', 'win32', false)).toContain('--use-angle=vulkan'); expect(chromeArgs('p', 'win32', true)).not.toContain('--use-angle=vulkan');
   });
   test('preview serves the page, updates on save and keeps going after a mistake', async () => {
     const p = file('live.json', flow), v = preview(p, { port: 0, log() {} });

@@ -1,5 +1,5 @@
 // Draw a page in headless Chrome and save a clip or a still. No npm packages: DevTools over one WebSocket.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -22,7 +22,9 @@ export const plan = (scene, format, { out, at, scale = 1, size } = {}) => {
   return { format, w, h, clip, hold: !!F.hold, fps: F.fps, frames: clip ? Math.round(scene.seconds * F.fps) : 1, at: clip ? null : at == null ? scene.seconds * .85 : Math.min(at, scene.seconds), codec: clip ? (w * h > 2100000 ? 'avc1.640034' : 'avc1.640033') : null, mbps, out };
 };
 
-export const muxArgs = (raw, fps, out, sound) => ['-v', 'error', '-y', '-framerate', String(fps), '-i', raw, ...(sound ? ['-i', sound, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k'] : ['-c', 'copy']), '-bsf:v', `setts=ts=N/(${fps}*TB)`, '-video_track_timescale', String(fps * 512), '-movflags', '+faststart', out];
+// full: the encoder wrote full-range video (Windows' software encoder does). Every clip leaves here in video range, or clips from two machines cannot be joined
+export const muxArgs = (raw, fps, out, sound, full) => ['-v', 'error', '-y', '-framerate', String(fps), '-i', raw, ...(sound ? ['-i', sound, '-map', '0:v', '-map', '1:a'] : []),
+  ...(full ? ['-vf', 'scale=in_range=pc:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '8', '-bf', '0', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'] : ['-c:v', 'copy']), ...(sound ? ['-c:a', 'aac', '-b:a', '192k'] : []), '-bsf:v', `setts=ts=N/(${fps}*TB)`, '-video_track_timescale', String(fps * 512), '-movflags', '+faststart', out];
 
 // stopping a render half way must not leave Chrome running or folders behind
 const undo = new Set(), quit = () => { for (const f of undo) try { f(); } catch {} process.exit(130); };
@@ -70,7 +72,7 @@ export async function render(loaded, format, opts) {
         await enc.flush(); if (err) throw err; ${awake}; await fetch('http://127.0.0.1:${srv.port}/${key}', { method: 'POST', mode: 'no-cors', body: new Blob(parts) }); })()`);
       const raw = join(dir, 'clip.h264'); let late; const never = new Promise((_, no) => { late = setTimeout(() => no(new Error('Chrome never handed over the finished clip')), 60000); });
       try { writeFileSync(raw, await Promise.race([body, never])); } finally { clearTimeout(late); } // a timer left running keeps the whole command waiting
-      let snd; if (opts.sound) { snd = join(dir, 'sound.wav'); writeFileSync(snd, wav(soundtrack(loaded.scene, { font: FONT, data: loaded.data }))); } await run('ffmpeg', muxArgs(raw, J.fps, out, snd));
+      let snd; if (opts.sound) { snd = join(dir, 'sound.wav'); writeFileSync(snd, wav(soundtrack(loaded.scene, { font: FONT, data: loaded.data }))); } const full = /yuvj|pc/.test(spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt,color_range', '-of', 'csv=p=0', raw]).stdout?.toString() || ''); await run('ffmpeg', muxArgs(raw, J.fps, out, snd, full));
     } finally { srv.stop(true); }
     if (!existsSync(out)) throw new Error(`nothing was saved at ${out}`);
     return { ...J, out, seconds: (performance.now() - t0) / 1000 };
