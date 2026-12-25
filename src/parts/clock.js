@@ -9,16 +9,16 @@ export function solutions(curve, p) { const [a1, a2, a3, a4, a6] = CURVES[curve]
 const primesOf = q => q.primes || [5, 7, 11, 13, 17, 19], DZ = .78, sweepFor = i => [2.4, 1.5][i] || .9;
 
 export default {
-  about: 'Solutions of an elliptic curve counted on a clock with p hours, prime after prime', measured: true, seconds: 14, options: ['primes'],
+  about: 'Solutions of an elliptic curve counted on a clock with p hours, prime after prime', measured: true, seconds: 14, options: ['primes', 'divide'],
   starter: { title: 'COUNT ON A CLOCK', sub: 'same curve, keeping only remainders', source: 'curve 37.a1, every pair tried, plus one at infinity', clock: '37.a1', primes: [5, 7, 11, 13, 17, 19] },
   validate(q, err) {
-    if (!Object.hasOwn(CURVES, q.clock)) return err('clock', `must be one of: ${Object.keys(CURVES).join(', ')}`);
+    if (q.divide != null && typeof q.divide !== 'boolean') err('divide', 'must be true or false. false leaves out the last step'); if (!Object.hasOwn(CURVES, q.clock)) return err('clock', `must be one of: ${Object.keys(CURVES).join(', ')}`);
     if (q.primes == null) return; if (!Array.isArray(q.primes) || q.primes.length < 1 || q.primes.length > 7) return err('primes', 'must be a list of one to seven primes, such as [5, 7, 11]');
     q.primes.forEach((p, i) => { const m = badNumber(p); if (m) err(`primes[${i}]`, m); else if (!prime(p) || p > 31) err(`primes[${i}]`, `${p} must be a prime from 2 to 31, or the dial gets too fine to see`); else if (CURVES[q.clock][1].includes(p)) err(`primes[${i}]`, `${p} is a bad prime of this curve: it does not stay an elliptic curve there. Leave it out`); else if (i && p <= q.primes[i - 1]) err(`primes[${i}]`, 'must go up'); });
   },
-  steps(q) { let at = 1.2; const S = primesOf(q).map((p, i) => { const s = { name: String(p), at, for: sweepFor(i) + .5 }; at += [5, 2.4][i] || 1.05; return s; }); return [...S, { name: 'divide', at: at + .3, for: 1.2 }]; },
+  steps(q) { let at = 1.2; const S = primesOf(q).map((p, i) => { const s = { name: String(p), at, for: sweepFor(i) + .5 }; at += [5, 2.4][i] || 1.05; return s; }); return q.divide === false ? S : [...S, { name: 'divide', at: at + .3, for: 1.2 }]; },
   draw(t, B, q, P) {
-    const list = primesOf(q), n = list.length, D = B.once('clock ' + q.clock, list.join(), () => list.map(p => ({ p, S: solutions(q.clock, p) }))), at = q.at, K = at.slice(1, n).reduce((s, a) => s + ease((t - a + .45) / .8), 0);
+    const list = primesOf(q), n = list.length, last = q.divide === false ? 1e9 : q.at[list.length], D = B.once('clock ' + q.clock, list.join(), () => list.map(p => ({ p, S: solutions(q.clock, p) }))), at = q.at, K = at.slice(1, n).reduce((s, a) => s + ease((t - a + .45) / .8), 0);
     const top = P.tall ? wordsEnd(B, P, q) + 46 : P.clean ? 100 : 150, low = -DZ * K, az = -1.5708 + .20 * Math.sin(t * .20 - .6), el = lerp(.82, .34, ease(K / Math.min(2.2, Math.max(1, n - 1)))), room = P.tall ? .92 : 1.4;
     frame(B, { ...P, clean: true, body: [P.body[0], top + (P.tall ? 14 : 24), P.body[2], P.body[3] - (P.tall ? 62 : 84) * (1 - clamp(K))] }, { at: [0, 0, 0], az, el, dist: 7, fov: 30, aperture: .0026, fog: .16, fogStart: 8, sweep: [-1.7708, -1.3708], bounds: [[-1.06 - clamp(K) * (P.tall ? .10 : .4), -1.04, low], [1.06 + clamp(K) * room, 1.04, .46]] });
     const right = [], hours = [];
@@ -36,7 +36,7 @@ export default {
       right.push({ p, i, N: S.length + 1, c: [B.project(rim(TAU / 4, 1.04)), B.project([1.04, 0, z])].sort((a, b) => b[0] - a[0])[0], show: clamp((T - sweepFor(i) - .1) / .5), inf, side: clamp(K * 1.6 - .3) });
       if (p <= 7 && near > 0 && !i) for (let x = 0; x < p; x++) hours.push([B.project(rim(TAU * x / p, 1.17)), String(x), near * born]);
     });
-    B.flush(); B.overlay(); const s = P.tall ? 23 : 34, div = clamp((t - at[n]) / .7);
+    B.flush(); B.overlay(); const s = P.tall ? 23 : 34, div = clamp((t - last) / .7);
     for (const [c, str, e] of hours) if (e > .02) B.text(str, { at: [c[0], c[1] + s * .32], size: P.tall ? 24 : 34, align: 'center', e: .75 * e, w: 1, show: e < .5 ? .5 : 1 });
     for (const { p, i, N, c, show, side } of right) {
       const x = c[0] + (P.tall ? 14 : 30), y = c[1] + s * .32;
@@ -44,7 +44,7 @@ export default {
       else if (side >= .5 || i) { const v = i ? show : 1; if (div <= 0) B.text(`${p} hours: ${N}`, { at: [x, y], size: s, e: 1, w: 1, show: v }); else B.text(`${N} ÷ ${p} = ${(N / p).toFixed(2)}`, { at: [x, y], size: s, e: 1.15, w: 1, show: clamp(div * 1.6 - i * .1) }); }
     }
     // multiplied together: a sign between each pair of rows
-    const by = clamp((t - at[n] - 1.7) / .6); if (by > 0) for (let i = 1; i < right.length; i++) { const a = right[i - 1].c, b = right[i].c; B.text('×', { at: [(a[0] + b[0]) / 2 + (P.tall ? 14 : 30), (a[1] + b[1]) / 2 + s * .32], size: s, e: 1.3, w: 1.1, ch: 1, show: by }); }
+    const by = clamp((t - last - 1.7) / .6); if (by > 0) for (let i = 1; i < right.length; i++) { const a = right[i - 1].c, b = right[i].c; B.text('×', { at: [(a[0] + b[0]) / 2 + (P.tall ? 14 : 30), (a[1] + b[1]) / 2 + s * .32], size: s, e: 1.3, w: 1.1, ch: 1, show: by }); }
     B.text(CURVES[q.clock][2], { at: [P.tall ? P.margin : 96, top], size: P.tall ? 30 : 52, e: .95, w: 1, show: clamp((t - .4) / 1) });
   },
 };

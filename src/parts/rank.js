@@ -18,16 +18,17 @@ function bowls(B, D, P) {
 }
 
 export default {
-  about: 'Four elliptic curves of rank 0 to 3, over their L-functions', measured: true, seconds: 9, options: [],
+  about: 'Four elliptic curves of rank 0 to 3, over their L-functions', measured: true, seconds: 9, options: ['sides'],
   starter: { title: 'RANK: HOW MANY DIRECTIONS THE POINTS RUN', sub: 'rank 0 misses zero. Above it, the higher the rank, the flatter the landing', source: 'PARI data, bowls scaled', rank: '0-3' },
-  validate(q, err) { if (q.rank !== '0-3') err('rank', 'must be "0-3", the only set of curves on file'); },
+  validate(q, err) { if (q.sides != null && typeof q.sides !== 'boolean') err('sides', 'must be true or false. true counts directions above and flatness below'); if (q.rank !== '0-3') err('rank', 'must be "0-3", the only set of curves on file'); },
   load: (q, io) => ({ rank: io.asset('showpieces/rank.bin').toString('base64') }),
-  steps: () => AT.map((at, r) => ({ name: 'rank ' + r, at, for: 2.5, stretch: true })),
+  // with `sides` the picture is complete from the start and only the two counts are written in
+  steps: q => q.sides ? [{ name: 'directions', at: .8, for: 1.2 }, { name: 'flatness', at: 2.6, for: 1.2 }, { name: 'equal', at: 4.6, for: 1 }] : AT.map((at, r) => ({ name: 'rank ' + r, at, for: 2.5, stretch: true })),
   draw(t, B, q, P, data) {
     const D = B.once('rank', data.rank, unpack), Q = B.once('bowls' + (P.tall ? ' stacked' : ''), data.rank, () => bowls(B, D, P)), top = P.tall ? wordsEnd(B, P, q) + 14 : 190;
     const X1 = P.tall ? 2.55 : 4.14, Z1 = P.tall ? 2.28 : 0;
     frame(B, { ...P, body: [P.body[0], top, P.body[2], P.body[3]] }, { at: [0, 0, .02], az: -1.5708 + .16 * Math.sin(t * .22), el: .30, dist: 10.4, fov: 28, aperture: .0016, fog: .12, fogStart: 10, sweep: [-1.7308, -1.4108], bounds: [[-X1, -.9, Z0 - Z1], [X1, .9, 1.88 + Z1 + (P.tall ? .82 : 0)]] });
-    const grown = Q.map((_, r) => ease(clamp((t - (q.at[r] - AT[r])) / 6) * 2.4 - r * .45));
+    const grown = Q.map((_, r) => q.sides ? ease(t / .7) : ease(clamp((t - (q.at[r] - AT[r])) / 6) * 2.4 - r * .45));
     for (const q of Q) { B.occlude(q.mesh); B.fill(q.mesh, { rim: .05 * grown[q.r], power: 2.2, flat: .0012 }); }
     for (const q of Q) { const f = grown[q.r], z0 = Z0 + q.up, p = q.pos, jm = f * (q.nR - 1), id = (j, i) => (j * q.na + i % q.na) * 3;
       for (let j = 3; j <= jm; j += 3) for (let i = 0; i < q.na; i++) { const a = id(j, i), b = id(j, i + 1), e = .16 + 1.0 * Math.exp(-(p[a + 2] - z0) * 7) + (j > jm - 3 && f < 1 ? 1.5 : 0) + (j === q.nR - 1 ? .5 : 0); B.seg(p[a], p[a + 1], p[a + 2], p[b], p[b + 1], p[b + 2], e, e, .78); }
@@ -43,8 +44,11 @@ export default {
       for (let a = -rg; a <= rg; a++) for (let b = n > 1 ? -rg : 0; b <= (n > 1 ? rg : 0); b++) for (let c = n > 2 ? -rg : 0; c <= (n > 2 ? rg : 0); c++) { const v = pt([a, b, c]), l = V3.len(v); if (l > lim) continue; const g = f * clamp(1.2 - l / lim, .12, 1), o0 = !a && !b && !c; B.dot(rot(v), (o0 ? 8 : 3.4) * g, o0 ? 3 : 2.1); for (const e of [[1, 0, 0], [0, 1, 0], [0, 0, 1]].slice(0, n)) { const w = pt([a + e[0], b + e[1], c + e[2]]); if (V3.len(w) <= lim) B.seg(...rot(v), ...rot(w), .34 * g, .34 * g, .75); } } }
     B.flush();
     const zero = P.tall ? B.project([Q[0].x, 0, Z0 + Q[0].up]) : null; // the dotted floor, named once
+    const counts = q.sides ? Q.map(k => [B.project([k.x, 0, Z0 + k.up])[1], B.project([k.x, 0, Z0 + k.up])[0], k.r]) : [];
     const tags = Q.map(q => [B.project([q.x, 0, 1.0 + q.up]), B.project([q.x, 0, 1.94 + q.up]), q.r]), es = P.tall ? 20 : P.clean ? 28 : 34; B.overlay();
-    if (zero) B.text('zero', { at: [zero[0] + 12, zero[1] + 7], size: 20, e: .8, ch: 1, show: clamp(grown[0] * 1.3) });
-    for (const [a, b, r] of tags) { const show = clamp(grown[r] * 1.3), y = P.tall ? [b[1] - 34, b[1] - 8] : [112, 164]; B.text('RANK ' + r, { at: [a[0], y[0]], size: P.tall ? 26 : 52, track: .08, align: 'center', e: 1.25, w: 1.1, show }); B.text(EQ[r], { at: [a[0], y[1]], size: es, align: 'center', e: .55, show }); }
+    if (zero && !q.sides) B.text('zero', { at: [zero[0] + 12, zero[1] + 7], size: 20, e: .8, ch: 1, show: clamp(grown[0] * 1.3) });
+    for (const [a, b, r] of tags) { const show = clamp(grown[r] * 1.3), y = P.tall ? [b[1] - 34, b[1] - 8] : [112, 164]; B.text('RANK ' + r, { at: [a[0], y[0]], size: P.tall ? 26 : 52, track: .08, align: 'center', e: 1.25, w: 1.1, show }); if (!q.sides) B.text(EQ[r], { at: [a[0], y[1]], size: es, align: 'center', e: .55, show }); }
+    // the conjecture for these four: the count of directions above, the count of flatness below, and they are the same number
+    if (q.sides) { const [td, tf, te] = q.at, s = P.tall ? 20.5 : 38, hot = clamp((t - te) / .5); for (const [i, [by, bx, r]] of counts.entries()) { const y = P.tall ? tags[i][1][1] - 10 : 164, v = i * .18; B.text(r === 1 ? '1 direction' : `${r} directions`, { at: [bx, y], size: s, align: 'center', e: 1.05 + .4 * hot, w: 1.1, ch: hot > .5 ? 1 : 0, show: clamp((t - td - v) / .5) }); B.text(`flatness ${r}`, { at: [bx, by + (P.tall ? 19 : 62)], size: s, align: 'center', e: 1.05 + .4 * hot, w: 1.1, ch: hot > .5 ? 1 : 0, show: clamp((t - tf - v) / .5) }); } }
   },
 };

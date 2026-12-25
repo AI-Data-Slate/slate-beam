@@ -21,12 +21,12 @@ const ICON = [
 ];
 
 export default {
-  about: 'The strong BSD formula, piece by piece, against the number the remainders give', measured: true, seconds: 18, options: [],
+  about: 'The strong BSD formula, piece by piece, against the number the remainders give', measured: true, seconds: 18, options: ['sum'],
   starter: { title: 'FIVE PIECES MAKE THE NUMBER', sub: 'y^2^ + y = x^3^ + x^2^ − 2x, rank two', source: 'PARI, 20 decimals. a match, not a proof', strong: '389.a1' },
-  validate(q, err) { if (!CURVES[q.strong]) err('strong', `must be one of ${Object.keys(CURVES).map(k => `"${k}"`).join(', ')}`); },
-  steps: () => [...NAME.map((name, i) => ({ name, at: .8 + i * 1.9, for: 1 })), { name: 'remainders', at: 11, for: 1.4 }, { name: 'pieces', at: 13.4, for: 1.6 }],
+  validate(q, err) { if (q.sum != null && typeof q.sum !== 'boolean') err('sum', 'must be true or false. false shows only the five pieces'); if (!CURVES[q.strong]) err('strong', `must be one of ${Object.keys(CURVES).map(k => `"${k}"`).join(', ')}`); },
+  steps: q => [...NAME.map((name, i) => ({ name, at: .8 + i * 1.9, for: 1 })), ...(q.sum === false ? [] : [{ name: 'remainders', at: 11, for: 1.4 }, { name: 'pieces', at: 13.4, for: 1.6 }])],
   draw(t, B, q, P) {
-    const C = CURVES[q.strong], top = P.tall ? wordsEnd(B, P, q) + 4 : 80, at = q.at, list = P.w < 1800, K = P.tall ? 1 : 1.5, cw = list ? 540 * (P.tall ? 1 : 2.1) : 326, ch = list ? 80 * K : 356, gap = list ? 9 * K : 22, w = list ? cw : 5 * cw + 4 * gap, sumY = list ? 5 * (ch + gap) + 6 * K : ch + 60, h = sumY + (list ? 120 * K : 172), S = sheet(B, { ...P, body: [P.body[0], top, P.body[2], P.body[3] - (P.tall ? 0 : 24)] }, t, q.seconds, { w, h, depth: .16, sway: .13 });
+    const C = CURVES[q.strong], top = P.tall ? wordsEnd(B, P, q) + 4 : 80, at = q.at, list = P.w < 1800, K = P.tall ? 1 : 1.5, cw = list ? 540 * (P.tall ? 1 : 2.1) : 326, ch = list ? 80 * K : 356, gap = list ? 9 * K : 22, w = list ? cw : 5 * cw + 4 * gap, sumY = list ? 5 * (ch + gap) + 6 * K : ch + 60, h = sumY + (q.sum === false ? 0 : list ? 126 * K : 172), S = sheet(B, { ...P, body: [P.body[0], top, P.body[2], P.body[3] - (P.tall ? 0 : 24)] }, t, q.seconds, { w, h, depth: .16, sway: .13 });
     PIECES.forEach(([name, note, val], i) => {
       const x = list ? 0 : i * (cw + gap), y = list ? i * (ch + gap) : 0, v = ease((t - at[i]) / .7), T = clamp((t - at[i] - .25) / .6), A = i === 4 ? 1 : 0, hot = Math.exp(-Math.max(0, t - at[i]) * 1.1) * (t >= at[i] ? 1 : 0); if (v <= 0) return S.card(x, y, x + cw, y + ch, clamp(t / .8), { e: .13, back: .04 });
       S.card(x, y, x + cw, y + ch, 1, { e: lerp(.42, 1.5, hot), back: .13, wd: 1.1 });
@@ -34,7 +34,7 @@ export default {
       else { ICON[i](S, x + cw / 2, y + 100, 62, t, v); S.text(name, x + cw / 2, y + 216, name.length > 14 ? 31 : 34, { align: 'center', e: 1.2, w: 1.1, ch: A, show: T }); S.text(note, x + cw / 2, y + 258, 34, { align: 'center', e: .6, show: T }); S.text(val(C), x + cw / 2, y + 324, 44, { align: 'center', e: 1.35, w: 1.2, ch: A, show: T }); }
     });
     // the two numbers, one digit after another, and the digits agree
-    const f = list ? 27 * K * (P.tall ? 1 : 1.2) : 54, sm = list ? 24.5 * K : 36, dig = C.lead, x0 = list ? 0 : w * .34, line = list ? 60 * K : 84;
-    [['the remainders say', at[5]], ['the five pieces say', at[6]]].forEach(([lab, a], i) => { const y = sumY + (list ? 22 * K : 56) + i * line, v = clamp((t - a) / .5), k = clamp((t - a - .2) / 1.3); if (list) { S.text(lab, 0, y, sm, { e: .7, show: v }); S.text(dig, w, y + (P.tall ? 28 : 8), f, { align: 'right', e: 1.35, w: 1.15, show: k }); } else { S.text(lab, x0 - 30, y, sm, { align: 'right', e: .75, show: v }); S.text(dig, x0, y, f, { e: 1.35, w: 1.2, show: k }); } if (i && k >= 1 && !list) { const g = clamp((t - a - 1.5) / .5), W = B.measure(dig, f); S.line(x0, y + 20, x0 + W * g, y + 20, 1.5, 1.5, 1.6, 1); S.line(x0, y + 29, x0 + W * g, y + 29, 1.5, 1.5, 1.6, 1); } });
+    const f = list ? 27 * K * (P.tall ? 1 : 1.2) : 54, sm = list ? 24.5 * K : 36, dig = C.lead, x0 = list ? 0 : w * .34, line = list ? 65 * K : 84;
+    if (q.sum !== false) [['the remainders say', at[5]], ['the five pieces say', at[6]]].forEach(([lab, a], i) => { const y = sumY + (list ? 22 * K : 56) + i * line, v = clamp((t - a) / .5), k = clamp((t - a - .2) / 1.3); if (list) { S.text(lab, 0, y, sm, { e: .7, show: v }); S.text(dig, w, y + (P.tall ? 33 : 8), f, { align: 'right', e: 1.35, w: 1.15, show: k }); } else { S.text(lab, x0 - 30, y, sm, { align: 'right', e: .75, show: v }); S.text(dig, x0, y, f, { e: 1.35, w: 1.2, show: k }); } if (i && k >= 1 && !list) { const g = clamp((t - a - 1.5) / .5), W = B.measure(dig, f); S.line(x0, y + 20, x0 + W * g, y + 20, 1.5, 1.5, 1.6, 1); S.line(x0, y + 29, x0 + W * g, y + 29, 1.5, 1.5, 1.6, 1); } });
   },
 };

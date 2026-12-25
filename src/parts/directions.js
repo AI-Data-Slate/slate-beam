@@ -7,16 +7,17 @@ const SAYS = ['a few points, then no more', 'one direction, without end', 'two d
 // the three axes as seen: up to the right, up to the left, straight up. No two can hide behind each other
 const AXES = [[.7071, .5774, .4082], [-.7071, .5774, .4082], [0, -.5774, .8165]];
 // true shape of the points: lengths and angles from each curve's height pairing (its Cholesky factor), sized to fit
+const span = q => { const [a, b = a] = String(q.directions).split('-').map(Number); return [a, b]; };
 function basis(G, n) { const L = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = G[i][j]; for (let m = 0; m < j; m++) s -= L[i][m] * L[j][m]; L[i][j] = i === j ? Math.sqrt(s) : s / L[j][j]; } const u = STEP / Math.sqrt(G[0][0]); return L.map(v => v.map(x => x * u)); }
 
 export default {
   about: 'Rank as directions: a few points, then a line, a sheet and a volume of them', measured: true, seconds: 13, options: [],
   starter: { title: 'RANK COUNTS THE DIRECTIONS', sub: 'the ways the points run on forever', source: 'four curves, computed with PARI', directions: '0-3' },
-  validate(q, err) { if (q.directions !== '0-3') err('directions', 'must be "0-3", the only set of curves on file'); },
+  validate(q, err) { const m = /^([0-3])(?:-([0-3]))?$/.exec(q.directions); if (!m || (m[2] && m[2] < m[1])) err('directions', 'must be a rank from 0 to 3, or a run of them such as "0-3" or "1-2"'); },
   load: (q, io) => ({ rank: io.asset('showpieces/rank.bin').toString('base64') }),
-  steps: () => [0, 1, 2, 3].map(r => ({ name: 'rank ' + r, at: [.2, 2.6, 6, 9][r], for: 2.4 })),
+  steps: q => { const [a, b] = span(q); return [0, 1, 2, 3].slice(a, b + 1).map(r => ({ name: 'rank ' + r, at: [.2, 2.6, 6, 9][r] - [.2, 2.6, 6, 9][a] + .2, for: 2.4 })); },
   draw(t, B, q, P, data) {
-    const G = B.once('rank', data.rank, unpack).meta.heights, H = B.once('directions', data.rank, () => [1, 2, 3].map(n => basis(G[n], n))), at = q.at, r = at.reduce((m, a, i) => (t >= a ? i : m), -1);
+    const G = B.once('rank', data.rank, unpack).meta.heights, H = B.once('directions', data.rank, () => [1, 2, 3].map(n => basis(G[n], n))), from = span(q)[0], at = [...Array(from).fill(-9), ...q.at], k = at.findLastIndex(a => t >= a), r = k < from ? -1 : k;
     const top = P.tall ? wordsEnd(B, P, q) + 62 : P.clean ? 120 : 160, az = -1.5708 + .20 * Math.sin((t - q.seconds * .45) * .22);
     frame(B, { ...P, clean: true, body: [P.body[0], top + (P.tall ? 50 : 70), P.body[2], P.body[3]] }, { at: [0, 0, 0], az, el: .10, dist: 7, fov: 30, aperture: .0036, fog: .42, fogStart: 6.2, sweep: [-1.77, -1.37], bounds: [[-1.12, -.4, -1.30], [1.12, .4, 1.30]] });
     const tilt = v => [0, 1, 2].map(j => v[0] * AXES[0][j] + v[1] * AXES[1][j] + v[2] * AXES[2][j]);

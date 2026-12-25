@@ -264,7 +264,7 @@ The title goes at the top here, because the weights fill the floor.
 
 ### rank
 
-`"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1. At rank 0 it does not reach zero, and amber marks the gap. The others touch zero, and the higher the rank, the flatter they lie there. Each L-function is scaled by its own leading coefficient so the shapes can be compared; do not read true heights off them. Steps: `rank 0` to `rank 3`. Length 9 s.
+`"rank": "0-3"`. Four elliptic curves whose points run in 0, 1, 2 and 3 independent directions. Below each is the size of its L-function near s = 1. At rank 0 it does not reach zero, and amber marks the gap. The others touch zero, and the higher the rank, the flatter they lie there. Each L-function is scaled by its own leading coefficient so the shapes can be compared; do not read true heights off them. Steps: `rank 0` to `rank 3`. Length 9 s. `"sides": true` shows the finished picture and writes the two counts next to it, directions above and flatness below (steps `directions`, `flatness`, `equal`).
 
 Take care with the words. The picture shows the two counts agree for these four curves. That they always agree is the Birch and Swinnerton-Dyer conjecture, which is open in general, so do not write that it is proved.
 
@@ -274,11 +274,11 @@ Take care with the words. The picture shows the two counts agree for these four 
 
 ### directions
 
-`"directions": "0-3"`. Rank as something you can see: four points and no more, then a line of points, a sheet and a volume. Amber arrows are the independent directions. The spacing and angles are each curve's own, from its height pairing. Steps: `rank 0` to `rank 3`. Length 13 s.
+`"directions": "0-3"`, or one rank such as `"2"`. Rank as something you can see: four points and no more, then a line of points, a sheet and a volume. Amber arrows are the independent directions. The spacing and angles are each curve's own, from its height pairing. Steps: `rank 0` to `rank 3`. Length 13 s.
 
 ### clock
 
-`"clock": "37.a1", "primes": [5, 7, 11, 13, 17, 19]`. The solutions of the curve counted on a dial with p hours: the hour is x, the ring is y, and the amber dot is the one point at infinity. One dial per prime, stacked into a tower, then each count divided by its prime. The counts are worked out as it draws. `clock` can also be `32.a3`. Up to seven primes, from 2 to 31, without the ones where the curve breaks. Steps: each prime, then `divide`. Length 14 s or more.
+`"clock": "37.a1", "primes": [5, 7, 11, 13, 17, 19]`. The solutions of the curve counted on a dial with p hours: the hour is x, the ring is y, and the amber dot is the one point at infinity. One dial per prime, stacked into a tower, then each count divided by its prime. The counts are worked out as it draws. `clock` can also be `32.a3`. Up to seven primes, from 2 to 31, without the ones where the curve breaks. Steps: each prime, then `divide`, which `"divide": false` leaves out. Length 14 s or more.
 
 ### climb
 
@@ -318,7 +318,7 @@ These are four examples. That it always works is the conjecture.
 
 ### strong
 
-`"strong": "389.a1"` (or `32.a3`, `37.a1`, `5077.a1`). The strong formula taken apart into five pieces, then the number from the remainders and the number from the pieces, digit by digit. It is a numerical match, not a proof: the last piece, Sha, is assumed to be 1. Steps: `loops`, `spacing`, `primes`, `circles`, `ghost`, `remainders`, `pieces`. Length 18 s.
+`"strong": "389.a1"` (or `32.a3`, `37.a1`, `5077.a1`). The strong formula taken apart into five pieces, then the number from the remainders and the number from the pieces, digit by digit. It is a numerical match, not a proof: the last piece, Sha, is assumed to be 1. `"sum": false` shows only the pieces. Steps: `loops`, `spacing`, `primes`, `circles`, `ghost`, `remainders`, `pieces`. Length 18 s.
 
 ### squeeze
 
