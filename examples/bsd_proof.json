@@ -1,0 +1,107 @@
+{
+  "shots": [
+    {
+      "title": "FRACTION SIDES, WHOLE AREA",
+      "sub": "which areas can a right triangle have?",
+      "source": "checked in exact fractions",
+      "triangle": [
+        5,
+        1
+      ],
+      "seconds": 7
+    },
+    {
+      "title": "A TRIANGLE BECOMES A POINT",
+      "sub": "and any such point becomes a triangle again",
+      "source": "exact fractions",
+      "trade": 5
+    },
+    {
+      "title": "UP CLOSE: A NUMBER TIMES A POWER",
+      "sub": "the power says how flat it lands, the number how steep",
+      "source": "L-function of 389.a1, rank 2. PARI",
+      "landing": "389.a1"
+    },
+    {
+      "title": "FIVE PIECES MAKE THE NUMBER",
+      "sub": "y^2^ + y = x^3^ + x^2^ − 2x, rank two",
+      "source": "PARI, 20 decimals. a match, not a proof",
+      "strong": "389.a1"
+    },
+    {
+      "title": "NEITHER CAN OUTRUN THE OTHER",
+      "sub": "two inequalities that meet",
+      "source": "schematic",
+      "squeeze": 2
+    },
+    {
+      "title": "EVERY PRIME DRAWS ON ONE PURSE",
+      "sub": "bigger numbers fill it. each lost row empties it a little",
+      "source": "ceiling: Hadamard’s bound. heights are logarithms",
+      "budget": {
+        "rows": [
+          [
+            8,
+            8,
+            2,
+            4,
+            9
+          ],
+          [
+            8,
+            1,
+            2,
+            3,
+            9
+          ],
+          [
+            8,
+            2,
+            2,
+            2,
+            0
+          ],
+          [
+            2,
+            7,
+            5,
+            3,
+            9
+          ],
+          [
+            0,
+            9,
+            6,
+            7,
+            8
+          ]
+        ],
+        "primes": [
+          2,
+          3,
+          5,
+          13
+        ]
+      }
+    },
+    {
+      "title": "WHAT DOES A SHARED BIT COST?",
+      "sub": "pin each side of the block to a point, then measure",
+      "source": "points one apart. OpenAI, December 11, 2026",
+      "share": [
+        2,
+        3
+      ]
+    },
+    {
+      "title": "TWO EGGS ANSWER FOR A TRIANGLE",
+      "sub": "count the whole-number points, plus and minus",
+      "source": "Tunnell’s test, 1983. its “yes” needs weak BSD",
+      "eggs": [
+        41,
+        157
+      ],
+      "seconds": 20
+    }
+  ]
+}

@@ -288,6 +288,44 @@ These are four examples. That it always works is the conjecture.
 
 `examples/discovery.json` plays these with `words` and `tape` as one story.
 
+### triangle
+
+`"triangle": 5` or `[5, 1, 157]`. A right triangle with fraction sides and a whole-number area, or, for area 1, a long side that never closes the corner. There are exact triangles on file for 5, 6, 7, 34, 41 and 157. The sides of 157 fill the page with digits; `"bill": true` labels them like a phone bill. Steps: each area. Length 9 s.
+
+### trade
+
+`"trade": 5` (or 6, 7). The triangle becomes a fraction point on y² = x³ − 25x, and the point becomes the triangle again. The point is worked out in exact fractions as it draws. Steps: `triangle`, `curve`, `there`, `back`. Length 10 s.
+
+### eggs
+
+`"eggs": 41` or `[41, 157]`. Tunnell's test: the whole-number points on two egg-shaped shells are counted, and if the first count is exactly twice the second there is a right triangle of that area with fraction sides. Every triple is tried as it draws. Areas must be odd and have no square factor. The "no" is proved; the "yes" needs the rank part of BSD, so say that in `source` or in the voice. Steps, for each area: `41 first`, `41 second`, `41 answer`. Length 11 s for one, 9 s more for each extra.
+
+### hasse
+
+`"hasse": "37.a1"`. The points counted on each clock stay in a narrow band around p + 1. `to` is the largest clock (53). `odd` adds a count that breaks the rule: `{"p": 13, "count": 30, "name": "the video tool: 30"}`. Steps: `counts`, `band`, `odd one out`. Length 9 s.
+
+### landing
+
+`"landing": "389.a1"` (or `37.a1`, `5077.a1`). The camera zooms in where an L-function reaches zero, and the curve settles onto a number times a power of (s − 1). The dashed amber line is that product, the green one is the function itself. Steps: `curve`, `zoom`, `power` (weak BSD), `number` (strong BSD). Length 11 s.
+
+### strong
+
+`"strong": "389.a1"` (or `32.a3`, `37.a1`, `5077.a1`). The strong formula taken apart into five pieces, then the number from the remainders and the number from the pieces, digit by digit. It is a numerical match, not a proof: the last piece, Sha, is assumed to be 1. Steps: `loops`, `spacing`, `primes`, `circles`, `ghost`, `remainders`, `pieces`. Length 18 s.
+
+### squeeze
+
+`"squeeze": 2`. How two counts are proved equal. Each direction of points sends light across and the landing drops one degree flatter; then each degree of flatness gives a direction back, with a point at its end. `"side": "points"` or `"landing"` plays only one half. Schematic. Steps: `direction 1`..., `back 1`..., `equal`. Length 14 s.
+
+### budget
+
+`"budget": {"rows": [[8,8,2,4,9], ...], "primes": [2,3,5,13]}`. A square grid of whole numbers keeps only remainders at one prime after another. Rows that can be built from the others go out, and each one is paid for from a single purse. The purse is as tall as the log of Hadamard's bound, and a row lost at p costs log p. `"block": "grow"` gives the grid a third side and takes the purse away, `"block": "back"` returns it. Those two are schematic. Steps: `prime 2`..., or `third side` and `purse gone` / `purse back`. Length 14 s.
+
+### share
+
+`"share": [2, 3]`. The price of one shared bit in arithmetic tensor geometry: sides of a block pinned to points of a page, one apart. Two points pay their distance, 1. Three pay half the way round the triangle, 3/2, measured off along a ruler. Steps: `2 points`, `2 price`, `3 points`, `3 price`. Length 13 s.
+
+`examples/bsd_proof.json` plays several of these as one story.
+
 ### portrait
 
 `"portrait": "legendre"` or `"fourier"`. One face, drawn stroke by stroke. `title` is the name and `sub` the line under it. Credit the artist in `source`. Steps: `shading`, `likeness` (the strokes placed by hand), `name`. Length 9 s.
