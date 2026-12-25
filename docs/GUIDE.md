@@ -290,11 +290,19 @@ These are four examples. That it always works is the conjecture.
 
 ### triangle
 
-`"triangle": 5` or `[5, 1, 157]`. A right triangle with fraction sides and a whole-number area, or, for area 1, a long side that never closes the corner. There are exact triangles on file for 5, 6, 7, 34, 41 and 157. The sides of 157 fill the page with digits; `"bill": true` labels them like a phone bill. Steps: each area. Length 9 s.
+`"triangle": 5` or `[5, 1, 157]`. A right triangle with fraction sides and a whole-number area, or, for area 1, a long side that never closes the corner. There are exact triangles on file for 5, 6, 7, 34, 41 and 157. The sides of 157 fill the page with digits; `"bill": true` labels them like a phone bill. Steps, for each area: `5` (it draws), then `5 sides`, or `1 none` for an area that has no triangle. Length 9 s.
 
 ### trade
 
 `"trade": 5` (or 6, 7). The triangle becomes a fraction point on y² = x³ − 25x, and the point becomes the triangle again. The point is worked out in exact fractions as it draws. Steps: `triangle`, `curve`, `there`, `back`. Length 10 s.
+
+### footprints
+
+`"footprints": [5, 7, 11]`. The first fourteen multiples of a point on y² + y = x³ − x, in exact fractions, each reduced to remainders and dropped onto every clock. It counts how many different places have been hit. This is the idea behind the counting: more directions, more footprints. Steps: `points`, `land`. Length 11 s.
+
+### ghost
+
+`"ghost": [2, 3, 5, 7, 11, 13]`. Selmer's equation 3x³ + 4y³ + 5z³ = 0 has an answer on every clock and in decimals, but none in fractions. Answers on the clocks are found as it draws. It shows what Sha counts; the equation belongs to another curve than the ones in `strong`, so say so. Steps: `equation`, `clocks`, `decimals`, `fractions`. Length 13 s.
 
 ### eggs
 
@@ -306,7 +314,7 @@ These are four examples. That it always works is the conjecture.
 
 ### landing
 
-`"landing": "389.a1"` (or `37.a1`, `5077.a1`). The camera zooms in where an L-function reaches zero, and the curve settles onto a number times a power of (s − 1). The dashed amber line is that product, the green one is the function itself. Steps: `curve`, `zoom`, `power` (weak BSD), `number` (strong BSD). Length 11 s.
+`"landing": "389.a1"` (or `37.a1`, `5077.a1`). The camera zooms in where an L-function reaches zero, and the curve settles onto a number times a power of (s − 1). The dashed amber line is that product, the green one is the function itself. Steps: `curve`, `zoom`, `power` (how flat), `number` (how steep), then the names `weak` and `strong`. Length 11 s.
 
 ### strong
 
@@ -318,7 +326,7 @@ These are four examples. That it always works is the conjecture.
 
 ### budget
 
-`"budget": {"rows": [[8,8,2,4,9], ...], "primes": [2,3,5,13]}`. A square grid of whole numbers keeps only remainders at one prime after another. Rows that can be built from the others go out, and each one is paid for from a single purse. The purse is as tall as the log of Hadamard's bound, and a row lost at p costs log p. `"block": "grow"` gives the grid a third side and takes the purse away, `"block": "back"` returns it. Those two are schematic. Steps: `prime 2`..., or `third side` and `purse gone` / `purse back`. Length 14 s.
+`"budget": {"rows": [[8,8,2,4,9], ...], "primes": [2,3,5,13]}`. A square grid of whole numbers keeps only remainders at one prime after another. Rows that can be built from the others go out, and each one is paid for from a single purse. The purse is as tall as the log of Hadamard's bound, and a row lost at p costs log p. `"purse": "last"` keeps the purse away until all rows are lost, then pays for them at once (step `purse`). `"block": "grow"` gives the grid a third side and takes the purse away, `"block": "back"` returns it. Those two are schematic. Steps: `prime 2`..., or `third side` and `purse gone` / `purse back`. Length 14 s.
 
 ### share
 

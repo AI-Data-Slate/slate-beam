@@ -28,6 +28,8 @@ import share from './share.js';
 import squeeze from './squeeze.js';
 import strong from './strong.js';
 import trade from './trade.js';
+import footprints from './footprints.js';
+import ghost from './ghost.js';
 import words from './words.js';
 
-export const PARTS = { bars, line, scatter, number, timeline, flow, equation, quote, words, terminal, tape, svg, descent, transformer, curve, chord, clock, climb, directions, rank, triangle, trade, hasse, landing, strong, squeeze, budget, share, eggs, portrait };
+export const PARTS = { bars, line, scatter, number, timeline, flow, equation, quote, words, terminal, tape, svg, descent, transformer, curve, chord, clock, climb, directions, rank, triangle, trade, footprints, hasse, landing, strong, ghost, squeeze, budget, share, eggs, portrait };

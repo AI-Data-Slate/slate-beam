@@ -95,8 +95,8 @@
     },
     {
       "title": "TWO EGGS ANSWER FOR A TRIANGLE",
-      "sub": "count the whole-number points, plus and minus",
-      "source": "Tunnell’s test, 1983. its “yes” needs weak BSD",
+      "sub": "count whole-number points, minus signs and zero too",
+      "source": "Tunnell, 1983: odd areas, no square factor",
       "eggs": [
         41,
         157

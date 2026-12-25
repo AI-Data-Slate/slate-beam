@@ -23,7 +23,7 @@ function grid(n, c) {
 
 export default {
   about: 'Whole-number points on two egg-shaped shells tell whether a right triangle of that area exists', measured: true, seconds: 11, options: [],
-  starter: { title: 'TWO EGGS ANSWER FOR A TRIANGLE', sub: 'count the whole-number points, plus and minus', source: 'Tunnell’s test, 1983. its “yes” needs weak BSD', eggs: 41 },
+  starter: { title: 'TWO EGGS ANSWER FOR A TRIANGLE', sub: 'count whole-number points, minus signs and zero too', source: 'Tunnell, 1983: odd areas, no square factor', eggs: 41 },
   validate(q, err) {
     const L = list(q); if (L.length < 1 || L.length > 3) return err('eggs', 'must be one area, or a list of up to three, such as [41, 157]');
     L.forEach((n, i) => { const m = badNumber(n); if (m) err('eggs', m); else if (!Number.isInteger(n) || n < 1 || n > 400) err('eggs', `${n} must be a whole number from 1 to 400`); else if (n % 2 === 0) err('eggs', `${n} is even. Even areas use two other shells, which this part does not draw`); else if (square(n)) err('eggs', `${n} can be divided by ${square(n)}². Divide that out first: the answer is the same`); else if (L.indexOf(n) !== i) err('eggs', `${n} is there twice`); });

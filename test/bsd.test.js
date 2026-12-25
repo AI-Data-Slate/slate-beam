@@ -14,6 +14,8 @@ import { valueAt } from '../src/parts/landing.js';
 import { CURVES } from '../src/parts/strong.js';
 import { ceiling, det, lostRows } from '../src/parts/budget.js';
 import { price } from '../src/parts/share.js';
+import { solve } from '../src/parts/ghost.js';
+import { land, multiples } from '../src/parts/footprints.js';
 
 const why = q => { try { compile(q); return ''; } catch (e) { if (!(e instanceof SceneError)) throw e; return e.problems.join('\n'); } };
 const frac = s => { const [a, b = '1'] = s.split('/'); return [BigInt(a), BigInt(b)]; }, GRID = PARTS.budget.starter.budget;
@@ -50,14 +52,26 @@ test('strong: the pieces multiply to the number from the remainders, to 18 decim
 
 test('budget: rows lost at each prime divide the determinant, which stays under the ceiling', () => {
   const { rows, primes } = GRID, lost = primes.map(p => lostRows(rows, p).length), D = det(rows), spent = primes.reduce((m, p, i) => m * p ** lost[i], 1); expect(lost).toEqual([2, 1, 1, 1]); expect(D).toBe(9360n); expect(D % BigInt(spent)).toBe(0n); expect(spent).toBe(780); expect(spent).toBeLessThan(ceiling(rows)); expect(Math.round(ceiling(rows))).toBe(326995);
-  expect(lostRows(rows, 7)).toEqual([]); expect(why({ source: 's', budget: { rows, primes: [7] } })).toContain('no row is lost at 7'); expect(why({ source: 's', budget: { rows: [[1, 2], [2, 4]], primes: [3] } })).toContain('not independent'); expect(why({ source: 's', budget: { rows, primes: [2, 9] } })).toContain('different primes');
+  expect(lostRows(rows, 7)).toEqual([]); expect(why({ source: 's', budget: { rows, primes: [7] } })).toContain('no row is lost at 7'); expect(why({ source: 's', budget: { rows: [[1, 2], [2, 4]], primes: [3] } })).toContain('not independent'); expect(why({ source: 's', budget: { rows, primes: [2, 9] } })).toContain('different primes'); expect(why({ source: 's', budget: GRID, purse: 'first' })).toContain('can only be "last"');
 });
 
 test('share: half the way round is the distance for two points and 3/2 for three', () => { expect(price(2)).toBeCloseTo(1, 12); expect(price(3)).toBeCloseTo(1.5, 12); expect(why({ source: 's', share: 4 })).toContain('must be 2, 3 or [2, 3]'); });
 test('squeeze: only a number of directions that fits in space', () => { expect(why({ squeeze: 4 })).toContain('1, 2 or 3'); expect(why({ squeeze: 2, side: 'left' })).toContain('"points"'); });
 
+test('footprints: exact points, on the curve, and each lands on a place where the curve has a point', () => {
+  const M = multiples(14), on = p => new Set(M.map(v => String(land(v, p)))); expect(M.slice(0, 5).map(String)).toEqual(['0,1,0,1', '1,1,0,1', '-1,1,-1,1', '2,1,-3,1', '1,4,-5,8']);
+  for (const [[a, b], [c, d]] of M) expect(c * c * b ** 3n + c * d * b ** 3n).toBe((a ** 3n - a * b * b) * d * d);
+  for (const p of [3, 5, 7, 11, 13]) for (const v of M) { const s = land(v, p); if (s) expect((s[1] * s[1] + s[1] - s[0] ** 3 + s[0]) % p === 0).toBe(true); } expect([on(5).size, on(7).size]).toEqual([8, 9]);
+});
+
+test('ghost: a real answer on every clock and in decimals', () => {
+  for (const p of primesTo(31)) { const [x, y, z] = solve(p); expect((3 * x ** 3 + 4 * y ** 3 + 5 * z ** 3) % p).toBe(0); expect(x + y + z).toBeGreaterThan(0); } expect(Math.abs(3 + 4 + 5 * (-Math.cbrt(1.4)) ** 3)).toBeLessThan(1e-12);
+  // no small whole-number answer either (Selmer proved there is none at all)
+  for (let x = -30; x <= 30; x++) for (let y = -30; y <= 30; y++) { const r = -(3 * x ** 3 + 4 * y ** 3) / 5; if (!Number.isInteger(r) || (!x && !y)) continue; const z = Math.round(Math.cbrt(r)); expect(z ** 3 === r).toBe(false); }
+});
+
 describe('they fit in every format', () => {
-  const Q = [['triangle', {}], ['triangle', { triangle: [5, 1, 157], seconds: 15 }], ['triangle', { triangle: 157, bill: true }], ['trade', {}], ['trade', { trade: 7 }], ['eggs', { eggs: [41, 1, 157], seconds: 29 }], ['hasse', {}], ['landing', {}], ['landing', { landing: '37.a1' }], ['landing', { landing: '5077.a1' }], ['strong', {}], ['strong', { strong: '32.a3', sub: 'rank zero' }], ['squeeze', { squeeze: 3 }], ['squeeze', { side: 'points' }], ['squeeze', { side: 'landing' }], ['budget', {}], ['budget', { block: 'grow' }], ['budget', { block: 'back' }], ['share', {}], ['share', { share: 3 }]];
+  const Q = [['triangle', {}], ['triangle', { triangle: [5, 1, 157], seconds: 15 }], ['triangle', { triangle: 157, bill: true }], ['trade', {}], ['trade', { trade: 7 }], ['eggs', { eggs: [41, 1, 157], seconds: 29 }], ['hasse', {}], ['landing', {}], ['landing', { landing: '37.a1' }], ['landing', { landing: '5077.a1' }], ['strong', {}], ['strong', { strong: '32.a3', sub: 'rank zero' }], ['squeeze', { squeeze: 3 }], ['squeeze', { side: 'points' }], ['squeeze', { side: 'landing' }], ['budget', {}], ['budget', { block: 'grow' }], ['budget', { block: 'back' }], ['share', {}], ['share', { share: 3 }], ['ghost', {}], ['footprints', {}], ['footprints', { footprints: [7] }], ['budget', { purse: 'last', seconds: 17 }]];
   const dir = mkdtempSync(join(tmpdir(), 'beam-bsd-')); afterAll(() => rmSync(dir, { recursive: true, force: true }));
   for (const [part, extra] of Q) test(part + ' ' + JSON.stringify(extra), () => { const file = join(dir, 'scene.json'); writeFileSync(file, JSON.stringify({ ...PARTS[part].starter, ...extra })); const l = load(file); for (const f of ['episode', 'short', 'glass']) expect([f, check(l.scene, f, { font: subset(FONT, l.scene, l.data), data: l.data, fps: 4 }).problems]).toEqual([f, []]); });
   test('the example', () => { const l = load(join(ROOT, 'examples/bsd_proof.json')); for (const f of ['episode', 'short']) expect(check(l.scene, f, { font: subset(FONT, l.scene, l.data), data: l.data, fps: 3 }).problems).toEqual([]); });
